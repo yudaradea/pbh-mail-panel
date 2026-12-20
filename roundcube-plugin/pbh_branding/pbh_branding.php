@@ -1,0 +1,82 @@
+<?php
+
+/**
+ * PBH Branding & Role Login Plugin for Roundcube
+ *
+ * - Mempercantik tampilan halaman login & UI webmail (Elastic skin) dengan brand Purna Baja Harsco
+ * - Menambahkan logo perusahaan & copyright footer di halaman login dan di dalam Roundcube
+ * - Memungkinkan login cukup dengan username saja (tanpa @domain) dengan tab Pegawai / Mitra
+ */
+class pbh_branding extends rcube_plugin
+{
+    public $task = 'login|mail|addressbook|settings|logout';
+
+    private $domains = array(
+        'pegawai' => array(
+            'role'   => 'pegawai',
+            'label'  => 'Pegawai',
+            'domain' => 'purnabajaharsco.co.id',
+        ),
+        'mitra' => array(
+            'role'   => 'mitra',
+            'label'  => 'Mitra',
+            'domain' => 'mitra.purnabajaharsco.co.id',
+        ),
+    );
+
+    public function init()
+    {
+        $this->add_hook('render_page', array($this, 'on_render_page'));
+        $this->add_hook('authenticate', array($this, 'on_authenticate'));
+    }
+
+    public function on_render_page($args)
+    {
+        $rcmail = rcmail::get_instance();
+        $asset_ver = '1.0.0';
+
+        // Sisipkan stylesheet & script plugin dengan path relatif aman
+        $this->include_stylesheet('pbh-modern.css?v=' . $asset_ver);
+        $this->include_script('pbh-ui.js?v=' . $asset_ver);
+
+        $rcmail->output->set_env('pbh_config', array(
+            'company'   => 'PT Purna Baja Harsco',
+            'year'      => date('Y'),
+            'logoFull'  => 'plugins/pbh_branding/assets/logo-pbh.png?v=' . $asset_ver,
+            'logoMark'  => 'plugins/pbh_branding/assets/logo-pbh-mark.png?v=' . $asset_ver,
+            'task'      => $rcmail->task,
+            'template'  => isset($args['template']) ? $args['template'] : '',
+            'domains'   => array_values($this->domains),
+        ));
+
+        return $args;
+    }
+
+    public function on_authenticate($args)
+    {
+        $user = isset($args['user']) ? trim($args['user']) : '';
+        if ($user === '') {
+            return $args;
+        }
+
+        // Ambil pilihan domain dari form login Pegawai / Mitra
+        $allowed_domains = array();
+        foreach ($this->domains as $cfg) {
+            $allowed_domains[] = $cfg['domain'];
+        }
+
+        $selected_domain = rcube_utils::get_input_value('_pbh_domain', RCUBE_INPUT_POST);
+        $selected_domain = is_string($selected_domain) ? strtolower(trim($selected_domain)) : '';
+
+        if (!in_array($selected_domain, $allowed_domains, true)) {
+            $selected_domain = $this->domains['pegawai']['domain'];
+        }
+
+        // Jika user hanya mengetik username tanpa @, tambahkan @domain sesuai pilihan tab
+        if (strpos($user, '@') === false) {
+            $args['user'] = strtolower($user) . '@' . $selected_domain;
+        }
+
+        return $args;
+    }
+}

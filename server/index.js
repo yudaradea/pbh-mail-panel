@@ -5,7 +5,7 @@ import { fileURLToPath } from 'url';
 import express from 'express';
 import cors from 'cors';
 import cookieParser from 'cookie-parser';
-import { mountAuthRoutes, requireAuth, getPublicConfig } from './auth.js';
+import { mountAuthRoutes, requireAuth, getPublicConfig, getConfiguredDomains } from './auth.js';
 import { HestiaClient } from './hestiaClient.js';
 import { DemoStore } from './demoStore.js';
 
@@ -21,6 +21,7 @@ const CLIENT_ORIGIN = process.env.CLIENT_ORIGIN || 'http://localhost:5173';
 const isDemoMode = String(process.env.DEMO_MODE || 'true').toLowerCase() === 'true';
 
 const store = isDemoMode ? new DemoStore() : new HestiaClient();
+const defaultDomain = getConfiguredDomains()[0]?.domain || 'purnabajaharsco.co.id';
 
 app.use(
   cors({
@@ -44,6 +45,10 @@ function sanitizeAccountName(raw) {
     .trim()
     .toLowerCase()
     .split('@')[0];
+}
+
+function sanitizeDomain(raw) {
+  return String(raw || defaultDomain).trim().toLowerCase();
 }
 
 function normalizeQuota(raw) {
@@ -87,6 +92,27 @@ function normalizeForwards(raw) {
   return cleaned;
 }
 
+function buildUpdatePayload(body) {
+  const updates = {};
+  if (body?.password !== undefined && body.password !== '') {
+    const password = String(body.password);
+    if (password.length < 8) {
+      throw Object.assign(new Error('Password baru minimal 8 karakter.'), { status: 400 });
+    }
+    updates.password = password;
+  }
+  if (body?.quotaMb !== undefined) {
+    updates.quotaMb = normalizeQuota(body.quotaMb);
+  }
+  if (body?.aliases !== undefined) {
+    updates.aliases = normalizeAliases(body.aliases);
+  }
+  if (body?.forwards !== undefined) {
+    updates.forwards = normalizeForwards(body.forwards);
+  }
+  return updates;
+}
+
 function asyncHandler(fn) {
   return (req, res, next) => {
     Promise.resolve(fn(req, res, next)).catch(next);
@@ -115,6 +141,7 @@ app.post(
   '/api/accounts',
   requireAuth,
   asyncHandler(async (req, res) => {
+    const domain = sanitizeDomain(req.body?.domain);
     const account = sanitizeAccountName(req.body?.account);
     const password = String(req.body?.password || '');
     const quotaMb = normalizeQuota(req.body?.quotaMb);
@@ -133,11 +160,70 @@ app.post(
       return res.status(400).json({ error: 'Password minimal 8 karakter.' });
     }
 
-    const overview = await store.createAccount({ account, password, quotaMb, aliases, forwards });
+    const overview = await store.createAccount({ domain, account, password, quotaMb, aliases, forwards });
     return res.status(201).json(overview);
   })
 );
 
+// Domain-scoped account routes (primary)
+app.put(
+  '/api/accounts/:domain/:account',
+  requireAuth,
+  asyncHandler(async (req, res) => {
+    const domain = sanitizeDomain(req.params.domain);
+    const account = sanitizeAccountName(req.params.account);
+    if (!account || !ACCOUNT_REGEX.test(account)) {
+      return res.status(400).json({ error: 'Nama akun tidak valid.' });
+    }
+    const updates = buildUpdatePayload(req.body);
+    const overview = await store.updateAccount(domain, account, updates);
+    return res.json(overview);
+  })
+);
+
+app.post(
+  '/api/accounts/:domain/:account/suspend',
+  requireAuth,
+  asyncHandler(async (req, res) => {
+    const domain = sanitizeDomain(req.params.domain);
+    const account = sanitizeAccountName(req.params.account);
+    if (!account || !ACCOUNT_REGEX.test(account)) {
+      return res.status(400).json({ error: 'Nama akun tidak valid.' });
+    }
+    const overview = await store.suspendAccount(domain, account);
+    return res.json(overview);
+  })
+);
+
+app.post(
+  '/api/accounts/:domain/:account/unsuspend',
+  requireAuth,
+  asyncHandler(async (req, res) => {
+    const domain = sanitizeDomain(req.params.domain);
+    const account = sanitizeAccountName(req.params.account);
+    if (!account || !ACCOUNT_REGEX.test(account)) {
+      return res.status(400).json({ error: 'Nama akun tidak valid.' });
+    }
+    const overview = await store.unsuspendAccount(domain, account);
+    return res.json(overview);
+  })
+);
+
+app.delete(
+  '/api/accounts/:domain/:account',
+  requireAuth,
+  asyncHandler(async (req, res) => {
+    const domain = sanitizeDomain(req.params.domain);
+    const account = sanitizeAccountName(req.params.account);
+    if (!account || !ACCOUNT_REGEX.test(account)) {
+      return res.status(400).json({ error: 'Nama akun tidak valid.' });
+    }
+    const overview = await store.deleteAccount(domain, account);
+    return res.json(overview);
+  })
+);
+
+// Legacy single-domain routes (fallback targeting primary domain)
 app.put(
   '/api/accounts/:account',
   requireAuth,
@@ -146,26 +232,8 @@ app.put(
     if (!account || !ACCOUNT_REGEX.test(account)) {
       return res.status(400).json({ error: 'Nama akun tidak valid.' });
     }
-
-    const updates = {};
-    if (req.body?.password !== undefined && req.body.password !== '') {
-      const password = String(req.body.password);
-      if (password.length < 8) {
-        return res.status(400).json({ error: 'Password baru minimal 8 karakter.' });
-      }
-      updates.password = password;
-    }
-    if (req.body?.quotaMb !== undefined) {
-      updates.quotaMb = normalizeQuota(req.body.quotaMb);
-    }
-    if (req.body?.aliases !== undefined) {
-      updates.aliases = normalizeAliases(req.body.aliases);
-    }
-    if (req.body?.forwards !== undefined) {
-      updates.forwards = normalizeForwards(req.body.forwards);
-    }
-
-    const overview = await store.updateAccount(account, updates);
+    const updates = buildUpdatePayload(req.body);
+    const overview = await store.updateAccount(defaultDomain, account, updates);
     return res.json(overview);
   })
 );
@@ -178,7 +246,7 @@ app.post(
     if (!account || !ACCOUNT_REGEX.test(account)) {
       return res.status(400).json({ error: 'Nama akun tidak valid.' });
     }
-    const overview = await store.suspendAccount(account);
+    const overview = await store.suspendAccount(defaultDomain, account);
     return res.json(overview);
   })
 );
@@ -191,7 +259,7 @@ app.post(
     if (!account || !ACCOUNT_REGEX.test(account)) {
       return res.status(400).json({ error: 'Nama akun tidak valid.' });
     }
-    const overview = await store.unsuspendAccount(account);
+    const overview = await store.unsuspendAccount(defaultDomain, account);
     return res.json(overview);
   })
 );
@@ -204,7 +272,7 @@ app.delete(
     if (!account || !ACCOUNT_REGEX.test(account)) {
       return res.status(400).json({ error: 'Nama akun tidak valid.' });
     }
-    const overview = await store.deleteAccount(account);
+    const overview = await store.deleteAccount(defaultDomain, account);
     return res.json(overview);
   })
 );

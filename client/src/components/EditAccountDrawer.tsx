@@ -27,9 +27,8 @@ import {
 
 interface EditAccountDrawerProps {
   account: MailAccount | null;
-  domain: string;
   onClose: () => void;
-  onSave: (accountName: string, payload: UpdateAccountPayload) => Promise<void>;
+  onSave: (domain: string, accountName: string, payload: UpdateAccountPayload) => Promise<void>;
   onOpenWebmail: (account: MailAccount) => void;
   onToggleSuspend: (account: MailAccount) => void;
   onDelete: (account: MailAccount) => void;
@@ -38,7 +37,6 @@ interface EditAccountDrawerProps {
 
 export function EditAccountDrawer({
   account,
-  domain,
   onClose,
   onSave,
   onOpenWebmail,
@@ -71,6 +69,7 @@ export function EditAccountDrawer({
 
   if (!account) return null;
 
+  const isMitra = account.role === 'mitra';
   const pct = calcPercent(account.diskUsedMb, quotaMb);
   const strength = getPasswordStrength(password);
 
@@ -114,7 +113,7 @@ export function EditAccountDrawer({
 
     setSaving(true);
     try {
-      await onSave(account.account, {
+      await onSave(account.domain, account.account, {
         ...(password ? { password } : {}),
         quotaMb,
         aliases,
@@ -142,14 +141,23 @@ export function EditAccountDrawer({
             <div className="flex items-center gap-3 min-w-0">
               <div
                 className={`w-11 h-11 rounded-xl border text-sm font-bold flex items-center justify-center shrink-0 ${getAvatarTone(
-                  account.account
+                  `${account.domain}:${account.account}`
                 )}`}
               >
                 {getInitials(account.account)}
               </div>
               <div className="min-w-0">
                 <h2 className="text-sm font-bold text-[#1E1C1C] truncate">{account.email}</h2>
-                <div className="flex items-center gap-2 mt-1">
+                <div className="flex flex-wrap items-center gap-1.5 mt-1">
+                  <span
+                    className={`inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-bold border ${
+                      isMitra
+                        ? 'bg-sky-50 border-sky-200 text-sky-700'
+                        : 'bg-[#FEF2EF] border-[#FAD4CC] text-[#E83E1C]'
+                    }`}
+                  >
+                    {account.domainLabel}
+                  </span>
                   {account.suspended ? (
                     <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#FEF2EF] text-[#E83E1C] text-[10px] font-semibold">
                       Ditangguhkan
@@ -208,7 +216,7 @@ export function EditAccountDrawer({
               className="w-full h-9 mt-1 rounded-lg bg-[#E83E1C] hover:bg-[#CF3313] text-white text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-colors"
             >
               <ExternalLink className="w-3.5 h-3.5" />
-              Kunjungi Webmail Roundcube
+              Kunjungi Webmail ({account.domainLabel})
             </button>
           </div>
         </div>
@@ -333,7 +341,7 @@ export function EditAccountDrawer({
             {/* Section 3: Aliases & Forwarding */}
             <section className="pt-5 border-t border-[#F1F3F6] space-y-4">
               <h3 className="text-xs font-bold uppercase tracking-wider text-slate-400">
-                3. Alias & Penerusan (Forwarding)
+                3. Alias &amp; Penerusan (Forwarding)
               </h3>
 
               {/* Aliases */}
@@ -352,7 +360,7 @@ export function EditAccountDrawer({
                         addAlias();
                       }
                     }}
-                    placeholder={`misal: info (tanpa @${domain})`}
+                    placeholder={`misal: info (tanpa @${account.domain})`}
                     className="flex-1 h-9 px-3 rounded-lg border border-[#DCE0E8] text-xs focus:outline-none focus:border-[#E83E1C]"
                   />
                   <button
@@ -371,7 +379,7 @@ export function EditAccountDrawer({
                         key={al}
                         className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-slate-100 text-xs font-medium text-slate-700"
                       >
-                        {al}@{domain}
+                        {al}@{account.domain}
                         <button
                           type="button"
                           onClick={() => setAliases((prev) => prev.filter((item) => item !== al))}

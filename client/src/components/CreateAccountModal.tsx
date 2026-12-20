@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import {
   X,
   Eye,
@@ -9,8 +9,11 @@ import {
   ChevronUp,
   Plus,
   AlertCircle,
+  Building2,
+  Handshake,
+  AlertTriangle,
 } from 'lucide-react';
-import type { CreateAccountPayload, QuotaValue } from '../types';
+import type { CreateAccountPayload, DomainConfig, QuotaValue } from '../types';
 import {
   generateStrongPassword,
   getPasswordStrength,
@@ -19,7 +22,8 @@ import {
 
 interface CreateAccountModalProps {
   open: boolean;
-  domain: string;
+  domains: DomainConfig[];
+  initialDomain?: string;
   onClose: () => void;
   onSubmit: (payload: CreateAccountPayload) => Promise<void>;
   onCopy: (text: string, label: string) => void;
@@ -27,11 +31,14 @@ interface CreateAccountModalProps {
 
 export function CreateAccountModal({
   open,
-  domain,
+  domains,
+  initialDomain,
   onClose,
   onSubmit,
   onCopy,
 }: CreateAccountModalProps) {
+  const defaultDomain = initialDomain || domains[0]?.domain || 'purnabajaharsco.co.id';
+  const [selectedDomain, setSelectedDomain] = useState(defaultDomain);
   const [account, setAccount] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(true);
@@ -44,7 +51,22 @@ export function CreateAccountModal({
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
 
+  useEffect(() => {
+    if (open) {
+      setSelectedDomain(initialDomain || domains[0]?.domain || 'purnabajaharsco.co.id');
+    }
+  }, [open, initialDomain, domains]);
+
   if (!open) return null;
+
+  const activeCfg =
+    domains.find((d) => d.domain === selectedDomain) ||
+    domains[0] || {
+      domain: selectedDomain,
+      label: 'Pegawai',
+      role: 'pegawai',
+      configured: true,
+    };
 
   const strength = getPasswordStrength(password);
 
@@ -112,6 +134,7 @@ export function CreateAccountModal({
     setSubmitting(true);
     try {
       await onSubmit({
+        domain: activeCfg.domain,
         account: cleanAccount,
         password,
         quotaMb,
@@ -138,7 +161,7 @@ export function CreateAccountModal({
           <div>
             <h2 className="text-base font-bold text-[#1E1C1C]">Buat Akun Email Baru</h2>
             <p className="text-xs text-slate-500 mt-0.5">
-              Domain @{domain} · Otomatis aktif di Webmail Roundcube
+              Pilih tipe akun Pegawai atau Mitra · Otomatis aktif di Webmail Roundcube
             </p>
           </div>
           <button
@@ -161,10 +184,80 @@ export function CreateAccountModal({
               </div>
             )}
 
+            {/* Domain / Role selector: Pegawai vs Mitra */}
+            {domains.length > 1 && (
+              <div>
+                <label className="block text-xs font-semibold text-slate-700 mb-2">
+                  Tipe Akun Email
+                </label>
+                <div className="grid grid-cols-2 gap-2.5">
+                  {domains.map((cfg) => {
+                    const active = cfg.domain === activeCfg.domain;
+                    const isMitra = cfg.role === 'mitra';
+                    const Icon = isMitra ? Handshake : Building2;
+                    return (
+                      <button
+                        key={cfg.domain}
+                        type="button"
+                        onClick={() => setSelectedDomain(cfg.domain)}
+                        className={`p-3 rounded-xl border text-left transition-all flex items-start gap-2.5 ${
+                          active
+                            ? isMitra
+                              ? 'bg-sky-50 border-sky-400 ring-2 ring-sky-400/15'
+                              : 'bg-[#FEF2EF] border-[#E83E1C] ring-2 ring-[#E83E1C]/15'
+                            : 'bg-white border-[#DCE0E8] hover:bg-[#F6F7F9]'
+                        }`}
+                      >
+                        <div
+                          className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${
+                            active
+                              ? isMitra
+                                ? 'bg-sky-600 text-white'
+                                : 'bg-[#E83E1C] text-white'
+                              : 'bg-slate-100 text-slate-500'
+                          }`}
+                        >
+                          <Icon className="w-4 h-4" />
+                        </div>
+                        <div className="min-w-0">
+                          <p
+                            className={`text-xs font-bold ${
+                              active
+                                ? isMitra
+                                  ? 'text-sky-900'
+                                  : 'text-[#1E1C1C]'
+                                : 'text-slate-700'
+                            }`}
+                          >
+                            {cfg.label}
+                          </p>
+                          <p className="text-[10px] text-slate-500 truncate mt-0.5">
+                            @{cfg.domain}
+                          </p>
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+
+            {/* Warning if selected domain isn't configured in HestiaCP yet */}
+            {activeCfg.configured === false && (
+              <div className="flex items-start gap-2.5 p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-800">
+                <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5 text-amber-600" />
+                <span>
+                  Domain <strong>{activeCfg.domain}</strong> belum ditambahkan di menu{' '}
+                  <strong>MAIL</strong> HestiaCP. Tambahkan dulu mail domain tersebut di HestiaCP
+                  sebelum membuat akun {activeCfg.label}.
+                </span>
+              </div>
+            )}
+
             {/* Account name */}
             <div>
               <label htmlFor="create-account" className="block text-xs font-semibold text-slate-700 mb-1.5">
-                Alamat Email
+                Username Email
               </label>
               <div className="flex items-stretch rounded-xl border border-[#DCE0E8] focus-within:border-[#E83E1C] focus-within:ring-3 focus-within:ring-[#E83E1C]/12 transition-all overflow-hidden">
                 <input
@@ -172,12 +265,14 @@ export function CreateAccountModal({
                   type="text"
                   required
                   value={account}
-                  onChange={(e) => setAccount(e.target.value.toLowerCase().replace(/\s+/g, ''))}
-                  placeholder="nama.karyawan"
+                  onChange={(e) =>
+                    setAccount(e.target.value.toLowerCase().replace(/\s+/g, '').split('@')[0])
+                  }
+                  placeholder={activeCfg.role === 'mitra' ? 'nama.mitra' : 'nama.pegawai'}
                   className="flex-1 min-w-0 h-10 px-3.5 text-sm text-[#1E1C1C] placeholder:text-slate-400 focus:outline-none"
                 />
-                <span className="inline-flex items-center px-3 bg-[#F6F7F9] border-l border-[#E7E9EE] text-xs font-semibold text-slate-500 select-none">
-                  @{domain}
+                <span className="inline-flex items-center px-3 bg-[#F6F7F9] border-l border-[#E7E9EE] text-xs font-semibold text-slate-500 select-none shrink-0">
+                  @{activeCfg.domain}
                 </span>
               </div>
             </div>
@@ -296,7 +391,7 @@ export function CreateAccountModal({
                 onClick={() => setShowAdvanced((prev) => !prev)}
                 className="w-full flex items-center justify-between text-xs font-semibold text-slate-600 hover:text-[#1E1C1C] transition-colors"
               >
-                <span>Opsi Lanjutan (Alias & Forwarding)</span>
+                <span>Opsi Lanjutan (Alias &amp; Forwarding)</span>
                 {showAdvanced ? (
                   <ChevronUp className="w-4 h-4" />
                 ) : (
@@ -309,7 +404,7 @@ export function CreateAccountModal({
                   {/* Aliases */}
                   <div>
                     <label className="block text-xs font-medium text-slate-600 mb-1.5">
-                      Alias Email (tanpa @{domain})
+                      Alias Email (tanpa @{activeCfg.domain})
                     </label>
                     <div className="flex gap-2">
                       <input
@@ -341,7 +436,7 @@ export function CreateAccountModal({
                             key={al}
                             className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-slate-100 text-xs font-medium text-slate-700"
                           >
-                            {al}@{domain}
+                            {al}@{activeCfg.domain}
                             <button
                               type="button"
                               onClick={() => setAliases((prev) => prev.filter((item) => item !== al))}
@@ -419,7 +514,7 @@ export function CreateAccountModal({
             </button>
             <button
               type="submit"
-              disabled={submitting}
+              disabled={submitting || activeCfg.configured === false}
               className="px-5 h-10 rounded-xl bg-[#E83E1C] hover:bg-[#CF3313] text-white text-xs font-semibold inline-flex items-center gap-2 shadow-sm shadow-[#E83E1C]/20 transition-all disabled:opacity-60"
             >
               {submitting ? (
@@ -430,7 +525,7 @@ export function CreateAccountModal({
               ) : (
                 <>
                   <Plus className="w-4 h-4" />
-                  Buat Akun Email
+                  Buat Akun {activeCfg.label}
                 </>
               )}
             </button>

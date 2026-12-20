@@ -12,8 +12,9 @@ import {
   ArrowUpDown,
   CornerUpRight,
   AtSign,
+  Filter,
 } from 'lucide-react';
-import type { MailAccount } from '../types';
+import type { DomainConfig, MailAccount } from '../types';
 import {
   calcPercent,
   formatSize,
@@ -27,18 +28,20 @@ type SortOption = 'name' | 'used_desc' | 'quota_desc';
 
 interface AccountTableProps {
   accounts: MailAccount[];
+  domains: DomainConfig[];
   webmailUrl: string;
-  onCreateNew: () => void;
+  onCreateNew: (defaultDomain?: string) => void;
   onEdit: (account: MailAccount) => void;
   onOpenWebmail: (account: MailAccount) => void;
   onToggleSuspend: (account: MailAccount) => void;
   onDelete: (account: MailAccount) => void;
   onCopy: (text: string, label: string) => void;
-  busyAccount: string | null;
+  busyAccountKey: string | null;
 }
 
 export function AccountTable({
   accounts,
+  domains,
   webmailUrl,
   onCreateNew,
   onEdit,
@@ -46,30 +49,37 @@ export function AccountTable({
   onToggleSuspend,
   onDelete,
   onCopy,
-  busyAccount,
+  busyAccountKey,
 }: AccountTableProps) {
   const [search, setSearch] = useState('');
+  const [domainFilter, setDomainFilter] = useState<string>('all');
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('all');
   const [sortBy, setSortBy] = useState<SortOption>('name');
 
-  const counts = useMemo(() => {
-    const active = accounts.filter((a) => !a.suspended).length;
-    return {
-      all: accounts.length,
-      active,
-      suspended: accounts.length - active,
-    };
-  }, [accounts]);
+  const domainTabs = useMemo(() => {
+    const items = domains.map((cfg) => ({
+      id: cfg.domain,
+      label: cfg.label,
+      role: cfg.role,
+      count: accounts.filter((a) => a.domain === cfg.domain).length,
+    }));
+    return [
+      { id: 'all', label: 'Semua', role: 'all', count: accounts.length },
+      ...items,
+    ];
+  }, [accounts, domains]);
 
   const filteredAccounts = useMemo(() => {
     const query = search.trim().toLowerCase();
     const list = accounts.filter((acc) => {
+      if (domainFilter !== 'all' && acc.domain !== domainFilter) return false;
       if (statusFilter === 'active' && acc.suspended) return false;
       if (statusFilter === 'suspended' && !acc.suspended) return false;
       if (!query) return true;
       return (
         acc.email.toLowerCase().includes(query) ||
         acc.account.toLowerCase().includes(query) ||
+        acc.domainLabel.toLowerCase().includes(query) ||
         acc.aliases.some((al) => al.toLowerCase().includes(query)) ||
         acc.forwards.some((fw) => fw.toLowerCase().includes(query))
       );
@@ -82,29 +92,39 @@ export function AccountTable({
         const qb = b.quotaMb === 'unlimited' ? Number.MAX_SAFE_INTEGER : b.quotaMb;
         return qb - qa;
       }
-      return a.account.localeCompare(b.account);
+      return a.email.localeCompare(b.email);
     });
-  }, [accounts, search, statusFilter, sortBy]);
+  }, [accounts, search, domainFilter, statusFilter, sortBy]);
+
+  function renderRoleBadge(acc: MailAccount) {
+    const isMitra = acc.role === 'mitra';
+    return (
+      <span
+        className={`inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-bold tracking-wide border shrink-0 ${
+          isMitra
+            ? 'bg-sky-50 border-sky-200 text-sky-700'
+            : 'bg-[#FEF2EF] border-[#FAD4CC] text-[#E83E1C]'
+        }`}
+      >
+        {acc.domainLabel}
+      </span>
+    );
+  }
 
   return (
     <section className="bg-white border border-[#E7E9EE] rounded-2xl shadow-[0_1px_3px_rgba(30,28,28,0.03)] overflow-hidden">
       {/* Toolbar */}
-      <div className="p-4 sm:p-5 border-b border-[#F1F3F6] flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3.5">
-        {/* Status tabs */}
-        <div className="inline-flex items-center p-1 rounded-xl bg-[#F6F7F9] border border-[#EAECEF] self-start">
-          {(
-            [
-              { id: 'all', label: 'Semua', count: counts.all },
-              { id: 'active', label: 'Aktif', count: counts.active },
-              { id: 'suspended', label: 'Ditangguhkan', count: counts.suspended },
-            ] as const
-          ).map((tab) => {
-            const active = statusFilter === tab.id;
+      <div className="p-4 sm:p-5 border-b border-[#F1F3F6] flex flex-col xl:flex-row xl:items-center xl:justify-between gap-3.5">
+        {/* Domain / Role filter tabs: Semua | Pegawai | Mitra */}
+        <div className="inline-flex flex-wrap items-center p-1 rounded-xl bg-[#F6F7F9] border border-[#EAECEF] self-start gap-0.5">
+          {domainTabs.map((tab) => {
+            const active = domainFilter === tab.id;
+            const isMitra = tab.role === 'mitra';
             return (
               <button
                 key={tab.id}
                 type="button"
-                onClick={() => setStatusFilter(tab.id)}
+                onClick={() => setDomainFilter(tab.id)}
                 className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all flex items-center gap-1.5 ${
                   active
                     ? 'bg-white text-[#1E1C1C] shadow-xs'
@@ -114,7 +134,11 @@ export function AccountTable({
                 {tab.label}
                 <span
                   className={`tabular-nums px-1.5 py-0.2 rounded-full text-[10px] ${
-                    active ? 'bg-[#FEF2EF] text-[#E83E1C]' : 'bg-slate-200/70 text-slate-600'
+                    active
+                      ? isMitra
+                        ? 'bg-sky-50 text-sky-700'
+                        : 'bg-[#FEF2EF] text-[#E83E1C]'
+                      : 'bg-slate-200/70 text-slate-600'
                   }`}
                 >
                   {tab.count}
@@ -124,17 +148,31 @@ export function AccountTable({
           })}
         </div>
 
-        {/* Search + sort */}
+        {/* Search + status + sort */}
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
-          <div className="relative flex-1 sm:w-64">
+          <div className="relative flex-1 sm:w-56">
             <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Cari akun, alias, atau forward..."
+              placeholder="Cari akun, alias, domain..."
               className="w-full h-9 pl-9 pr-3 rounded-xl border border-[#DCE0E8] bg-white text-xs sm:text-sm text-[#1E1C1C] placeholder:text-slate-400 focus:outline-none focus:border-[#E83E1C] focus:ring-3 focus:ring-[#E83E1C]/10 transition-all"
             />
+          </div>
+
+          <div className="relative">
+            <Filter className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <select
+              value={statusFilter}
+              onChange={(e) => setStatusFilter(e.target.value as StatusFilter)}
+              aria-label="Filter status akun"
+              className="h-9 pl-8 pr-7 rounded-xl border border-[#DCE0E8] bg-white text-xs font-medium text-slate-700 focus:outline-none focus:border-[#E83E1C] focus:ring-3 focus:ring-[#E83E1C]/10 transition-all appearance-none w-full sm:w-auto"
+            >
+              <option value="all">Semua Status</option>
+              <option value="active">Hanya Aktif</option>
+              <option value="suspended">Ditangguhkan</option>
+            </select>
           </div>
 
           <div className="relative">
@@ -160,21 +198,25 @@ export function AccountTable({
             <Mail className="w-5 h-5 text-slate-400" />
           </div>
           <h3 className="text-sm font-semibold text-[#1E1C1C]">
-            {accounts.length === 0 ? 'Belum ada akun email' : 'Akun tidak ditemukan'}
+            {domainFilter !== 'all'
+              ? `Belum ada akun di kategori ${domainTabs.find((t) => t.id === domainFilter)?.label || domainFilter}`
+              : accounts.length === 0
+              ? 'Belum ada akun email'
+              : 'Akun tidak ditemukan'}
           </h3>
           <p className="text-xs text-slate-500 mt-1 max-w-xs mx-auto">
-            {accounts.length === 0
-              ? 'Buat akun email perusahaan pertama Anda untuk mulai mengirim dan menerima email.'
+            {domainFilter !== 'all' && !search && statusFilter === 'all'
+              ? 'Klik tombol di bawah untuk membuat akun email baru pada domain ini.'
               : 'Coba ubah kata kunci pencarian atau filter status di atas.'}
           </p>
-          {accounts.length === 0 && (
+          {(accounts.length === 0 || (domainFilter !== 'all' && !search && statusFilter === 'all')) && (
             <button
               type="button"
-              onClick={onCreateNew}
+              onClick={() => onCreateNew(domainFilter !== 'all' ? domainFilter : undefined)}
               className="mt-4 inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#E83E1C] hover:bg-[#CF3313] text-white text-xs font-semibold transition-colors"
             >
               <Plus className="w-4 h-4" />
-              Buat Akun Email
+              Buat Akun {domainFilter !== 'all' ? domainTabs.find((t) => t.id === domainFilter)?.label : 'Email'}
             </button>
           )}
         </div>
@@ -186,18 +228,23 @@ export function AccountTable({
               <thead>
                 <tr className="bg-[#FAFBFC] border-b border-[#F1F3F6] text-[11px] font-semibold uppercase tracking-wider text-slate-400">
                   <th className="py-3 pl-5 pr-3">Akun Email</th>
-                  <th className="py-3 px-3 w-[230px]">Kapasitas Penyimpanan</th>
+                  <th className="py-3 px-3 w-[220px]">Kapasitas Penyimpanan</th>
                   <th className="py-3 px-3">Status</th>
                   <th className="py-3 pl-3 pr-5 text-right">Aksi</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-[#F1F3F6]">
                 {filteredAccounts.map((acc) => {
+                  const rowKey = `${acc.domain}:${acc.account}`;
                   const pct = calcPercent(acc.diskUsedMb, acc.quotaMb);
-                  const isBusy = busyAccount === acc.account;
+                  const isBusy = busyAccountKey === rowKey;
+                  const webmailHref = `${webmailUrl}/?pbh_role=${encodeURIComponent(
+                    acc.role
+                  )}&pbh_user=${encodeURIComponent(acc.account)}`;
+
                   return (
                     <tr
-                      key={acc.account}
+                      key={rowKey}
                       className={`group transition-colors hover:bg-[#FAFBFD] ${
                         acc.suspended ? 'bg-slate-50/50' : ''
                       }`}
@@ -207,13 +254,13 @@ export function AccountTable({
                         <div className="flex items-center gap-3">
                           <div
                             className={`w-10 h-10 rounded-xl border text-xs font-bold flex items-center justify-center shrink-0 ${getAvatarTone(
-                              acc.account
+                              rowKey
                             )} ${acc.suspended ? 'opacity-60' : ''}`}
                           >
                             {getInitials(acc.account)}
                           </div>
                           <div className="min-w-0">
-                            <div className="flex items-center gap-1.5">
+                            <div className="flex items-center gap-2">
                               <span
                                 className={`text-sm font-semibold truncate ${
                                   acc.suspended ? 'text-slate-500' : 'text-[#1E1C1C]'
@@ -221,6 +268,7 @@ export function AccountTable({
                               >
                                 {acc.email}
                               </span>
+                              {renderRoleBadge(acc)}
                               <button
                                 type="button"
                                 onClick={() => onCopy(acc.email, 'Alamat email')}
@@ -253,14 +301,12 @@ export function AccountTable({
 
                       {/* Storage bar */}
                       <td className="py-3.5 px-3">
-                        <div className="w-full max-w-[210px]">
+                        <div className="w-full max-w-[205px]">
                           <div className="flex items-center justify-between text-xs mb-1.5 tabular-nums">
                             <span className="font-semibold text-[#1E1C1C]">
                               {formatSize(acc.diskUsedMb)}
                             </span>
-                            <span className="text-slate-400">
-                              / {formatSize(acc.quotaMb)}
-                            </span>
+                            <span className="text-slate-400">/ {formatSize(acc.quotaMb)}</span>
                           </div>
                           {acc.quotaMb === 'unlimited' ? (
                             <div className="w-full h-1.5 bg-[#EFF1F5] rounded-full overflow-hidden">
@@ -307,7 +353,7 @@ export function AccountTable({
                       <td className="py-3.5 pl-3 pr-5">
                         <div className="flex items-center justify-end gap-1.5">
                           <a
-                            href={webmailUrl}
+                            href={webmailHref}
                             target="_blank"
                             rel="noopener noreferrer"
                             onClick={(e) => {
@@ -315,7 +361,7 @@ export function AccountTable({
                               onOpenWebmail(acc);
                             }}
                             className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#FEF2EF] hover:bg-[#E83E1C] text-[#E83E1C] hover:text-white border border-[#FAD4CC] hover:border-[#E83E1C] text-xs font-semibold transition-all"
-                            title={`Salin ${acc.email} & buka Roundcube Webmail`}
+                            title={`Buka Webmail sebagai ${acc.domainLabel} (${acc.account})`}
                           >
                             <ExternalLink className="w-3.5 h-3.5" />
                             Webmail
@@ -369,14 +415,15 @@ export function AccountTable({
           {/* Mobile Cards */}
           <div className="md:hidden divide-y divide-[#F1F3F6]">
             {filteredAccounts.map((acc) => {
+              const rowKey = `${acc.domain}:${acc.account}`;
               const pct = calcPercent(acc.diskUsedMb, acc.quotaMb);
               return (
-                <div key={acc.account} className="p-4 space-y-3">
+                <div key={rowKey} className="p-4 space-y-3">
                   <div className="flex items-start justify-between gap-2">
                     <div className="flex items-center gap-3 min-w-0">
                       <div
                         className={`w-9 h-9 rounded-xl border text-xs font-bold flex items-center justify-center shrink-0 ${getAvatarTone(
-                          acc.account
+                          rowKey
                         )}`}
                       >
                         {getInitials(acc.account)}
@@ -385,7 +432,8 @@ export function AccountTable({
                         <p className="text-sm font-semibold text-[#1E1C1C] truncate">
                           {acc.email}
                         </p>
-                        <div className="mt-1">
+                        <div className="flex items-center gap-1.5 mt-1">
+                          {renderRoleBadge(acc)}
                           {acc.suspended ? (
                             <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#FEF2EF] text-[#E83E1C] text-[10px] font-semibold">
                               Ditangguhkan

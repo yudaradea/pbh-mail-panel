@@ -17,6 +17,8 @@ export function DeleteConfirmModal({
 }: DeleteConfirmModalProps) {
   if (!account) return null;
 
+  const isMitra = account.role === 'mitra';
+
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
       <div
@@ -37,9 +39,19 @@ export function DeleteConfirmModal({
           </button>
         </div>
 
-        <h2 className="text-base font-bold text-[#1E1C1C] mt-4">
-          Hapus Akun Email Permanen?
-        </h2>
+        <div className="flex items-center gap-2 mt-4">
+          <h2 className="text-base font-bold text-[#1E1C1C]">Hapus Akun Email Permanen?</h2>
+          <span
+            className={`inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-bold border ${
+              isMitra
+                ? 'bg-sky-50 border-sky-200 text-sky-700'
+                : 'bg-[#FEF2EF] border-[#FAD4CC] text-[#E83E1C]'
+            }`}
+          >
+            {account.domainLabel}
+          </span>
+        </div>
+
         <p className="text-sm text-slate-500 mt-1.5 leading-relaxed">
           Akun <span className="font-semibold text-[#1E1C1C]">{account.email}</span> beserta seluruh
           isi emailnya ({formatSize(account.diskUsedMb)}) akan dihapus secara permanen dari server

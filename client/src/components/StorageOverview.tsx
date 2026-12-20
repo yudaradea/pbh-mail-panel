@@ -30,6 +30,11 @@ export function StorageOverview({
       ? Math.max(0, data.vpsQuotaMb - data.vpsUsedMb)
       : null;
 
+  const domainBreakdown = (data.domains || []).map((cfg) => ({
+    ...cfg,
+    count: data.accounts.filter((a) => a.domain === cfg.domain).length,
+  }));
+
   return (
     <section className="grid grid-cols-1 xl:grid-cols-12 gap-4">
       {/* Main storage capacity card */}
@@ -44,7 +49,7 @@ export function StorageOverview({
                 Kapasitas Penyimpanan VPS
               </h2>
               <p className="text-xs text-slate-500 mt-0.5">
-                Pemakaian email & sistem · Update {formatRelativeTime(data.lastRefreshedAt)} WIB
+                Pemakaian email &amp; sistem · Update {formatRelativeTime(data.lastRefreshedAt)} WIB
               </p>
             </div>
           </div>
@@ -107,7 +112,7 @@ export function StorageOverview({
         </div>
       </div>
 
-      {/* Account stats card */}
+      {/* Account stats card with Pegawai / Mitra breakdown */}
       <div className="xl:col-span-3 bg-white border border-[#E7E9EE] rounded-2xl p-5 shadow-[0_1px_3px_rgba(30,28,28,0.03)] flex flex-col justify-between">
         <div className="flex items-center gap-3">
           <div className="w-10 h-10 rounded-xl bg-[#F2F9E8] border border-[#D6EBB8] flex items-center justify-center shrink-0">
@@ -115,36 +120,47 @@ export function StorageOverview({
           </div>
           <div>
             <h2 className="text-sm font-semibold text-[#1E1C1C]">Ringkasan Akun</h2>
-            <p className="text-xs text-slate-500 mt-0.5">{data.domain}</p>
+            <p className="text-xs text-slate-500 mt-0.5">
+              {activeCount} aktif · {suspendedCount} ditangguhkan
+            </p>
           </div>
         </div>
 
-        <div className="mt-5 flex items-baseline gap-2 tabular-nums">
+        <div className="mt-4 flex items-baseline gap-2 tabular-nums">
           <span className="text-3xl font-bold text-[#1E1C1C] tracking-tight">
             {data.accounts.length}
           </span>
           <span className="text-xs font-medium text-slate-400">total mailbox</span>
         </div>
 
-        <div className="flex items-center gap-2 mt-4 pt-3.5 border-t border-[#F1F3F6] text-xs">
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#F2F9E8] text-[#4F7D18] font-semibold tabular-nums">
-            <span className="w-1.5 h-1.5 rounded-full bg-[#8AC53F]" />
-            {activeCount} Aktif
-          </span>
-          <span
-            className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full font-semibold tabular-nums ${
-              suspendedCount > 0
-                ? 'bg-[#FEF2EF] text-[#E83E1C]'
-                : 'bg-slate-100 text-slate-500'
-            }`}
-          >
-            <span
-              className={`w-1.5 h-1.5 rounded-full ${
-                suspendedCount > 0 ? 'bg-[#E83E1C]' : 'bg-slate-400'
-              }`}
-            />
-            {suspendedCount} Ditangguhkan
-          </span>
+        <div className="flex flex-wrap items-center gap-2 mt-4 pt-3.5 border-t border-[#F1F3F6] text-xs">
+          {domainBreakdown.length > 0 ? (
+            domainBreakdown.map((item) => {
+              const isMitra = item.role === 'mitra';
+              return (
+                <span
+                  key={item.domain}
+                  className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full font-semibold tabular-nums border ${
+                    isMitra
+                      ? 'bg-sky-50 border-sky-200 text-sky-700'
+                      : 'bg-[#FEF2EF] border-[#FAD4CC] text-[#E83E1C]'
+                  }`}
+                >
+                  <span
+                    className={`w-1.5 h-1.5 rounded-full ${
+                      isMitra ? 'bg-sky-500' : 'bg-[#E83E1C]'
+                    }`}
+                  />
+                  {item.label}: {item.count}
+                </span>
+              );
+            })
+          ) : (
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#F2F9E8] text-[#4F7D18] font-semibold tabular-nums">
+              <span className="w-1.5 h-1.5 rounded-full bg-[#8AC53F]" />
+              {activeCount} Aktif
+            </span>
+          )}
         </div>
       </div>
 
@@ -156,7 +172,7 @@ export function StorageOverview({
           </div>
           <div>
             <h2 className="text-sm font-semibold text-[#1E1C1C]">Akses Cepat</h2>
-            <p className="text-xs text-slate-500 mt-0.5">Webmail & Mail Host</p>
+            <p className="text-xs text-slate-500 mt-0.5">Webmail &amp; Mail Host</p>
           </div>
         </div>
 

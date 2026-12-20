@@ -1,3 +1,5 @@
+import { getConfiguredDomains } from './auth.js';
+
 function nowDateParts() {
   const now = new Date();
   const date = now.toISOString().slice(0, 10);
@@ -7,7 +9,19 @@ function nowDateParts() {
 
 export class DemoStore {
   constructor() {
-    this.domain = process.env.HESTIA_DOMAIN || 'purnabajaharsco.co.id';
+    this.domainConfigs = getConfiguredDomains();
+    this.primaryCfg = this.domainConfigs[0] || {
+      domain: 'purnabajaharsco.co.id',
+      label: 'Pegawai',
+      role: 'pegawai',
+    };
+    this.mitraCfg = this.domainConfigs[1] || {
+      domain: `mitra.${this.primaryCfg.domain}`,
+      label: 'Mitra',
+      role: 'mitra',
+    };
+
+    this.domain = this.primaryCfg.domain;
     this.user = process.env.HESTIA_USER || 'adminPBH';
     this.webmailUrl = process.env.WEBMAIL_URL || `https://webmail.${this.domain}`;
     this.mailHost = process.env.MAIL_HOST || `mail.${this.domain}`;
@@ -18,7 +32,10 @@ export class DemoStore {
     this.accounts = [
       {
         account: 'irvan.amir',
-        email: `irvan.amir@${this.domain}`,
+        email: `irvan.amir@${this.primaryCfg.domain}`,
+        domain: this.primaryCfg.domain,
+        domainLabel: this.primaryCfg.label,
+        role: this.primaryCfg.role,
         diskUsedMb: 25,
         quotaMb: 2048,
         aliases: [],
@@ -30,7 +47,10 @@ export class DemoStore {
       },
       {
         account: 'yudaaradea',
-        email: `yudaaradea@${this.domain}`,
+        email: `yudaaradea@${this.primaryCfg.domain}`,
+        domain: this.primaryCfg.domain,
+        domainLabel: this.primaryCfg.label,
+        role: this.primaryCfg.role,
         diskUsedMb: 1,
         quotaMb: 1024,
         aliases: ['yuda'],
@@ -42,11 +62,14 @@ export class DemoStore {
       },
       {
         account: 'finance',
-        email: `finance@${this.domain}`,
+        email: `finance@${this.primaryCfg.domain}`,
+        domain: this.primaryCfg.domain,
+        domainLabel: this.primaryCfg.label,
+        role: this.primaryCfg.role,
         diskUsedMb: 1420,
         quotaMb: 5120,
         aliases: ['invoice', 'billing'],
-        forwards: ['accounting@purnabajaharsco.co.id'],
+        forwards: [`accounting@${this.primaryCfg.domain}`],
         fwdOnly: false,
         suspended: false,
         createdDate: '2026-11-12',
@@ -54,7 +77,10 @@ export class DemoStore {
       },
       {
         account: 'hrd',
-        email: `hrd@${this.domain}`,
+        email: `hrd@${this.primaryCfg.domain}`,
+        domain: this.primaryCfg.domain,
+        domainLabel: this.primaryCfg.label,
+        role: this.primaryCfg.role,
         diskUsedMb: 890,
         quotaMb: 2048,
         aliases: ['career'],
@@ -66,11 +92,14 @@ export class DemoStore {
       },
       {
         account: 'info',
-        email: `info@${this.domain}`,
+        email: `info@${this.primaryCfg.domain}`,
+        domain: this.primaryCfg.domain,
+        domainLabel: this.primaryCfg.label,
+        role: this.primaryCfg.role,
         diskUsedMb: 320,
         quotaMb: 2048,
         aliases: ['contact'],
-        forwards: ['yudaaradea@purnabajaharsco.co.id'],
+        forwards: [`yudaaradea@${this.primaryCfg.domain}`],
         fwdOnly: false,
         suspended: false,
         createdDate: '2026-09-18',
@@ -78,7 +107,10 @@ export class DemoStore {
       },
       {
         account: 'ex.staff',
-        email: `ex.staff@${this.domain}`,
+        email: `ex.staff@${this.primaryCfg.domain}`,
+        domain: this.primaryCfg.domain,
+        domainLabel: this.primaryCfg.label,
+        role: this.primaryCfg.role,
         diskUsedMb: 150,
         quotaMb: 1024,
         aliases: [],
@@ -88,7 +120,64 @@ export class DemoStore {
         createdDate: '2026-04-21',
         createdTime: '08:42:11',
       },
+      // Sample accounts for Mitra subdomain
+      {
+        account: 'yuda',
+        email: `yuda@${this.mitraCfg.domain}`,
+        domain: this.mitraCfg.domain,
+        domainLabel: this.mitraCfg.label,
+        role: this.mitraCfg.role,
+        diskUsedMb: 18,
+        quotaMb: 1024,
+        aliases: [],
+        forwards: [],
+        fwdOnly: false,
+        suspended: false,
+        createdDate: '2026-12-20',
+        createdTime: '23:55:00',
+      },
+      {
+        account: 'vendor.logistik',
+        email: `vendor.logistik@${this.mitraCfg.domain}`,
+        domain: this.mitraCfg.domain,
+        domainLabel: this.mitraCfg.label,
+        role: this.mitraCfg.role,
+        diskUsedMb: 245,
+        quotaMb: 2048,
+        aliases: ['logistik'],
+        forwards: [],
+        fwdOnly: false,
+        suspended: false,
+        createdDate: '2026-12-08',
+        createdTime: '11:20:00',
+      },
+      {
+        account: 'partner.steel',
+        email: `partner.steel@${this.mitraCfg.domain}`,
+        domain: this.mitraCfg.domain,
+        domainLabel: this.mitraCfg.label,
+        role: this.mitraCfg.role,
+        diskUsedMb: 410,
+        quotaMb: 2048,
+        aliases: [],
+        forwards: [`info@${this.primaryCfg.domain}`],
+        fwdOnly: false,
+        suspended: false,
+        createdDate: '2026-11-29',
+        createdTime: '15:05:12',
+      },
     ];
+  }
+
+  resolveDomainConfig(requestedDomain) {
+    const clean = String(requestedDomain || this.domain).trim().toLowerCase();
+    const matched = this.domainConfigs.find((cfg) => cfg.domain === clean);
+    if (!matched) {
+      const error = new Error(`Domain "${clean}" tidak terdaftar pada konfigurasi Mail Console.`);
+      error.status = 400;
+      throw error;
+    }
+    return matched;
   }
 
   getOverview() {
@@ -99,10 +188,18 @@ export class DemoStore {
       (sum, acc) => (typeof acc.quotaMb === 'number' ? sum + acc.quotaMb : sum),
       0
     );
+    const domains = this.domainConfigs.map((cfg) => ({
+      domain: cfg.domain,
+      label: cfg.label,
+      role: cfg.role,
+      configured: true,
+      accountCount: this.accounts.filter((a) => a.domain === cfg.domain).length,
+    }));
 
     return {
       demoMode: true,
       domain: this.domain,
+      domains,
       hestiaUser: this.user,
       webmailUrl: this.webmailUrl,
       mailHost: this.mailHost,
@@ -119,20 +216,24 @@ export class DemoStore {
     };
   }
 
-  findAccount(account) {
-    return this.accounts.find((item) => item.account === account);
+  findAccount(domain, account) {
+    return this.accounts.find((item) => item.domain === domain && item.account === account);
   }
 
-  async createAccount({ account, quotaMb, aliases = [], forwards = [] }) {
-    if (this.findAccount(account)) {
-      const error = new Error(`Akun ${account}@${this.domain} sudah ada.`);
+  async createAccount({ domain, account, quotaMb, aliases = [], forwards = [] }) {
+    const cfg = this.resolveDomainConfig(domain);
+    if (this.findAccount(cfg.domain, account)) {
+      const error = new Error(`Akun ${account}@${cfg.domain} sudah ada.`);
       error.status = 409;
       throw error;
     }
     const { date, time } = nowDateParts();
     this.accounts.push({
       account,
-      email: `${account}@${this.domain}`,
+      email: `${account}@${cfg.domain}`,
+      domain: cfg.domain,
+      domainLabel: cfg.label,
+      role: cfg.role,
       diskUsedMb: 0,
       quotaMb,
       aliases: [...aliases],
@@ -145,8 +246,9 @@ export class DemoStore {
     return this.getOverview();
   }
 
-  async updateAccount(account, { quotaMb, aliases, forwards }) {
-    const target = this.findAccount(account);
+  async updateAccount(domain, account, { quotaMb, aliases, forwards }) {
+    const cfg = this.resolveDomainConfig(domain);
+    const target = this.findAccount(cfg.domain, account);
     if (!target) {
       const error = new Error('Akun email tidak ditemukan.');
       error.status = 404;
@@ -158,8 +260,9 @@ export class DemoStore {
     return this.getOverview();
   }
 
-  async suspendAccount(account) {
-    const target = this.findAccount(account);
+  async suspendAccount(domain, account) {
+    const cfg = this.resolveDomainConfig(domain);
+    const target = this.findAccount(cfg.domain, account);
     if (!target) {
       const error = new Error('Akun email tidak ditemukan.');
       error.status = 404;
@@ -169,8 +272,9 @@ export class DemoStore {
     return this.getOverview();
   }
 
-  async unsuspendAccount(account) {
-    const target = this.findAccount(account);
+  async unsuspendAccount(domain, account) {
+    const cfg = this.resolveDomainConfig(domain);
+    const target = this.findAccount(cfg.domain, account);
     if (!target) {
       const error = new Error('Akun email tidak ditemukan.');
       error.status = 404;
@@ -180,8 +284,11 @@ export class DemoStore {
     return this.getOverview();
   }
 
-  async deleteAccount(account) {
-    const index = this.accounts.findIndex((item) => item.account === account);
+  async deleteAccount(domain, account) {
+    const cfg = this.resolveDomainConfig(domain);
+    const index = this.accounts.findIndex(
+      (item) => item.domain === cfg.domain && item.account === account
+    );
     if (index === -1) {
       const error = new Error('Akun email tidak ditemukan.');
       error.status = 404;

@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Menu, Plus, Sparkles, AlertCircle, RefreshCw } from 'lucide-react';
+import { Menu, Plus, Sparkles, AlertCircle, RefreshCw, AlertTriangle } from 'lucide-react';
 import { api } from './api';
 import type {
   AuthInfo,
   CreateAccountPayload,
+  DomainConfig,
   MailAccount,
   NavTab,
   OverviewData,
@@ -21,6 +22,11 @@ import { DeleteConfirmModal } from './components/DeleteConfirmModal';
 import { ConnectionSettings } from './components/ConnectionSettings';
 import { ToastContainer } from './components/ToastContainer';
 
+const DEFAULT_DOMAINS: DomainConfig[] = [
+  { domain: 'purnabajaharsco.co.id', label: 'Pegawai', role: 'pegawai', configured: true },
+  { domain: 'mitra.purnabajaharsco.co.id', label: 'Mitra', role: 'mitra', configured: true },
+];
+
 export default function App() {
   const [authInfo, setAuthInfo] = useState<AuthInfo | null>(null);
   const [authChecking, setAuthChecking] = useState(true);
@@ -32,10 +38,11 @@ export default function App() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const [createOpen, setCreateOpen] = useState(false);
+  const [createDefaultDomain, setCreateDefaultDomain] = useState<string | undefined>(undefined);
   const [editingAccount, setEditingAccount] = useState<MailAccount | null>(null);
   const [deletingAccount, setDeletingAccount] = useState<MailAccount | null>(null);
   const [deletingBusy, setDeletingBusy] = useState(false);
-  const [busyAccount, setBusyAccount] = useState<string | null>(null);
+  const [busyAccountKey, setBusyAccountKey] = useState<string | null>(null);
   const [toasts, setToasts] = useState<ToastMessage[]>([]);
 
   const pushToast = useCallback(
@@ -99,6 +106,7 @@ export default function App() {
           authenticated: false,
           demoMode: true,
           domain: 'purnabajaharsco.co.id',
+          domains: DEFAULT_DOMAINS,
           webmailUrl: 'https://webmail.purnabajaharsco.co.id',
           mailHost: 'mail.purnabajaharsco.co.id',
           hestiaUser: 'adminPBH',
@@ -130,28 +138,38 @@ export default function App() {
     }
   }
 
+  function openCreateModal(defaultDomain?: string) {
+    setCreateDefaultDomain(defaultDomain);
+    setCreateOpen(true);
+  }
+
   async function handleCreateAccount(payload: CreateAccountPayload) {
     const updated = await api.createAccount(payload);
     setOverview(updated);
     pushToast(
       'success',
       'Akun email berhasil dibuat',
-      `${payload.account}@${updated.domain} siap digunakan.`
+      `${payload.account}@${payload.domain} siap digunakan.`
     );
   }
 
-  async function handleUpdateAccount(accountName: string, payload: UpdateAccountPayload) {
-    const updated = await api.updateAccount(accountName, payload);
+  async function handleUpdateAccount(
+    domain: string,
+    accountName: string,
+    payload: UpdateAccountPayload
+  ) {
+    const updated = await api.updateAccount(domain, accountName, payload);
     setOverview(updated);
-    pushToast('success', 'Perubahan disimpan', `Pengaturan ${accountName}@${updated.domain} telah diperbarui.`);
+    pushToast('success', 'Perubahan disimpan', `Pengaturan ${accountName}@${domain} telah diperbarui.`);
   }
 
   async function handleToggleSuspend(acc: MailAccount) {
-    setBusyAccount(acc.account);
+    const rowKey = `${acc.domain}:${acc.account}`;
+    setBusyAccountKey(rowKey);
     try {
       const updated = acc.suspended
-        ? await api.unsuspendAccount(acc.account)
-        : await api.suspendAccount(acc.account);
+        ? await api.unsuspendAccount(acc.domain, acc.account)
+        : await api.suspendAccount(acc.domain, acc.account);
       setOverview(updated);
       pushToast(
         'success',
@@ -161,14 +179,14 @@ export default function App() {
     } catch (err) {
       pushToast('error', 'Gagal mengubah status', err instanceof Error ? err.message : undefined);
     } finally {
-      setBusyAccount(null);
+      setBusyAccountKey(null);
     }
   }
 
   async function handleConfirmDelete(acc: MailAccount) {
     setDeletingBusy(true);
     try {
-      const updated = await api.deleteAccount(acc.account);
+      const updated = await api.deleteAccount(acc.domain, acc.account);
       setOverview(updated);
       setDeletingAccount(null);
       pushToast('success', 'Akun email dihapus', `${acc.email} telah dihapus dari server.`);
@@ -197,10 +215,15 @@ export default function App() {
   }
 
   async function handleOpenWebmail(acc: MailAccount) {
-    const url = overview?.webmailUrl || authInfo?.webmailUrl || 'https://webmail.purnabajaharsco.co.id';
-    await copyText(acc.email);
-    window.open(url, '_blank', 'noopener,noreferrer');
-    pushToast('info', 'Membuka Webmail Roundcube', `Email ${acc.email} disalin ke clipboard — tinggal paste saat login.`);
+    const baseUrl = (overview?.webmailUrl || authInfo?.webmailUrl || 'https://webmail.purnabajaharsco.co.id').replace(/\/+$/, '');
+    const targetUrl = `${baseUrl}/?pbh_role=${encodeURIComponent(acc.role)}&pbh_user=${encodeURIComponent(acc.account)}`;
+    await copyText(acc.account);
+    window.open(targetUrl, '_blank', 'noopener,noreferrer');
+    pushToast(
+      'info',
+      `Membuka Webmail (${acc.domainLabel})`,
+      `Username "${acc.account}" disalin & tab ${acc.domainLabel} dipilih otomatis.`
+    );
   }
 
   if (authChecking) {
@@ -221,6 +244,7 @@ export default function App() {
               authenticated: false,
               demoMode: true,
               domain: 'purnabajaharsco.co.id',
+              domains: DEFAULT_DOMAINS,
               webmailUrl: 'https://webmail.purnabajaharsco.co.id',
               mailHost: 'mail.purnabajaharsco.co.id',
               hestiaUser: 'adminPBH',
@@ -233,11 +257,15 @@ export default function App() {
     );
   }
 
+  const configuredDomains = overview?.domains || authInfo.domains || DEFAULT_DOMAINS;
+  const unconfiguredDomains = configuredDomains.filter((d) => d.configured === false);
+
   return (
     <div className="min-h-screen bg-[#F6F7F9] flex">
       <Sidebar
         activeTab={activeTab}
         onSelectTab={setActiveTab}
+        domains={configuredDomains}
         domain={overview?.domain || authInfo.domain}
         webmailUrl={overview?.webmailUrl || authInfo.webmailUrl}
         demoMode={overview?.demoMode ?? authInfo.demoMode}
@@ -268,8 +296,8 @@ export default function App() {
                 </h1>
                 <p className="text-[11px] sm:text-xs text-slate-500 truncate hidden sm:block">
                   {activeTab === 'accounts'
-                    ? `Kelola mailbox, kapasitas penyimpanan, dan akses webmail untuk ${overview?.domain || authInfo.domain}`
-                    : 'Detail konfigurasi untuk menghubungkan email ke aplikasi HP atau komputer'}
+                    ? 'Kelola mailbox Pegawai & Mitra, kapasitas penyimpanan, dan akses webmail'
+                    : 'Detail konfigurasi untuk menghubungkan email Pegawai & Mitra ke aplikasi HP atau komputer'}
                 </p>
               </div>
             </div>
@@ -277,7 +305,7 @@ export default function App() {
             {activeTab === 'accounts' && (
               <button
                 type="button"
-                onClick={() => setCreateOpen(true)}
+                onClick={() => openCreateModal()}
                 className="h-9 sm:h-10 px-3.5 sm:px-4 rounded-xl bg-[#E83E1C] hover:bg-[#CF3313] active:scale-[0.99] text-white text-xs sm:text-sm font-semibold inline-flex items-center gap-1.5 shadow-sm shadow-[#E83E1C]/20 transition-all shrink-0"
               >
                 <Plus className="w-4 h-4" />
@@ -300,6 +328,20 @@ export default function App() {
                   untuk mengelola email asli di VPS Biznet GIO.
                 </span>
               </div>
+            </div>
+          )}
+
+          {/* Reminder banner when a configured domain (e.g. mitra) is not yet added in HestiaCP */}
+          {unconfiguredDomains.length > 0 && (
+            <div className="flex items-start gap-2.5 px-4 py-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-800">
+              <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
+              <span>
+                Domain{' '}
+                <strong>{unconfiguredDomains.map((d) => d.domain).join(', ')}</strong> belum
+                didaftarkan di menu <strong>MAIL</strong> HestiaCP. Tambahkan Mail Domain tersebut
+                di HestiaCP (beserta DNS MX/SPF/DKIM-nya) agar pembuatan akun{' '}
+                {unconfiguredDomains.map((d) => d.label).join(' / ')} aktif.
+              </span>
             </div>
           )}
 
@@ -340,19 +382,21 @@ export default function App() {
                 />
                 <AccountTable
                   accounts={overview.accounts}
+                  domains={configuredDomains}
                   webmailUrl={overview.webmailUrl}
-                  onCreateNew={() => setCreateOpen(true)}
+                  onCreateNew={openCreateModal}
                   onEdit={(acc) => setEditingAccount(acc)}
                   onOpenWebmail={handleOpenWebmail}
                   onToggleSuspend={handleToggleSuspend}
                   onDelete={(acc) => setDeletingAccount(acc)}
                   onCopy={handleCopy}
-                  busyAccount={busyAccount}
+                  busyAccountKey={busyAccountKey}
                 />
               </div>
             ) : (
               <ConnectionSettings
                 domain={overview.domain}
+                domains={configuredDomains}
                 mailHost={overview.mailHost}
                 webmailUrl={overview.webmailUrl}
                 onCopy={handleCopy}
@@ -362,7 +406,7 @@ export default function App() {
         </main>
 
         <footer className="max-w-[1280px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-5 text-center sm:text-left flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-400">
-          <span>© {new Date().getFullYear()} PT Purna Baja Harsco</span>
+          <span>© {new Date().getFullYear()} PT Purna Baja Harsco. All rights reserved.</span>
           <span>Powered by HestiaCP &amp; Roundcube Webmail</span>
         </footer>
       </div>
@@ -370,7 +414,8 @@ export default function App() {
       {/* Modals & Drawers */}
       <CreateAccountModal
         open={createOpen}
-        domain={overview?.domain || authInfo.domain}
+        domains={configuredDomains}
+        initialDomain={createDefaultDomain}
         onClose={() => setCreateOpen(false)}
         onSubmit={handleCreateAccount}
         onCopy={handleCopy}
@@ -378,7 +423,6 @@ export default function App() {
 
       <EditAccountDrawer
         account={editingAccount}
-        domain={overview?.domain || authInfo.domain}
         onClose={() => setEditingAccount(null)}
         onSave={handleUpdateAccount}
         onOpenWebmail={handleOpenWebmail}

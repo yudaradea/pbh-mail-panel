@@ -1,9 +1,10 @@
 import { Mail, Server, ExternalLink, LogOut, X } from 'lucide-react';
-import type { NavTab } from '../types';
+import type { DomainConfig, NavTab } from '../types';
 
 interface SidebarProps {
   activeTab: NavTab;
   onSelectTab: (tab: NavTab) => void;
+  domains: DomainConfig[];
   domain: string;
   webmailUrl: string;
   demoMode: boolean;
@@ -17,6 +18,7 @@ interface SidebarProps {
 export function Sidebar({
   activeTab,
   onSelectTab,
+  domains,
   domain,
   webmailUrl,
   demoMode,
@@ -35,6 +37,9 @@ export function Sidebar({
     { id: 'accounts', label: 'Akun Email', icon: Mail, badge: accountCount },
     { id: 'settings', label: 'Pengaturan IMAP / SMTP', icon: Server },
   ];
+
+  const domainList: DomainConfig[] =
+    domains.length > 0 ? domains : [{ domain, label: 'Pegawai', role: 'pegawai', configured: true }];
 
   const content = (
     <div className="flex flex-col h-full bg-white border-r border-[#E7E9EE]">
@@ -67,10 +72,10 @@ export function Sidebar({
         </button>
       </div>
 
-      {/* Domain pill */}
+      {/* Configured domains pill */}
       <div className="px-4 pt-4 pb-2">
-        <div className="px-3.5 py-2.5 rounded-xl bg-[#F6F7F9] border border-[#EAECEF]">
-          <div className="flex items-center justify-between gap-2 mb-1">
+        <div className="px-3.5 py-2.5 rounded-xl bg-[#F6F7F9] border border-[#EAECEF] space-y-2">
+          <div className="flex items-center justify-between gap-2">
             <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
               Domain Aktif
             </span>
@@ -89,7 +94,31 @@ export function Sidebar({
               {demoMode ? 'DEMO' : 'LIVE'}
             </span>
           </div>
-          <p className="text-xs font-semibold text-[#1E1C1C] truncate">{domain}</p>
+          <div className="space-y-1.5">
+            {domainList.map((d) => {
+              const isMitra = d.role === 'mitra';
+              const unconfigured = d.configured === false;
+              return (
+                <div key={d.domain} className="flex items-center justify-between gap-1.5">
+                  <p className="text-[11px] font-semibold text-[#1E1C1C] truncate" title={d.domain}>
+                    {d.domain}
+                  </p>
+                  <span
+                    className={`shrink-0 px-1.5 py-0.5 rounded text-[9px] font-bold uppercase tracking-wide ${
+                      unconfigured
+                        ? 'bg-amber-100 text-amber-700'
+                        : isMitra
+                        ? 'bg-sky-50 text-sky-700 border border-sky-200'
+                        : 'bg-[#FEF2EF] text-[#E83E1C] border border-[#FAD4CC]'
+                    }`}
+                    title={unconfigured ? 'Belum ditambahkan di Mail Domain HestiaCP' : d.label}
+                  >
+                    {unconfigured ? 'Setup' : d.label}
+                  </span>
+                </div>
+              );
+            })}
+          </div>
         </div>
       </div>
 

@@ -24,6 +24,10 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
   return data as T;
 }
 
+function accountPath(domain: string, account: string): string {
+  return `/api/accounts/${encodeURIComponent(domain)}/${encodeURIComponent(account)}`;
+}
+
 export const api = {
   getMe: () => request<AuthInfo>('/api/auth/me'),
 
@@ -46,24 +50,24 @@ export const api = {
       body: JSON.stringify(payload),
     }),
 
-  updateAccount: (account: string, payload: UpdateAccountPayload) =>
-    request<OverviewData>(`/api/accounts/${encodeURIComponent(account)}`, {
+  updateAccount: (domain: string, account: string, payload: UpdateAccountPayload) =>
+    request<OverviewData>(accountPath(domain, account), {
       method: 'PUT',
       body: JSON.stringify(payload),
     }),
 
-  suspendAccount: (account: string) =>
-    request<OverviewData>(`/api/accounts/${encodeURIComponent(account)}/suspend`, {
+  suspendAccount: (domain: string, account: string) =>
+    request<OverviewData>(`${accountPath(domain, account)}/suspend`, {
       method: 'POST',
     }),
 
-  unsuspendAccount: (account: string) =>
-    request<OverviewData>(`/api/accounts/${encodeURIComponent(account)}/unsuspend`, {
+  unsuspendAccount: (domain: string, account: string) =>
+    request<OverviewData>(`${accountPath(domain, account)}/unsuspend`, {
       method: 'POST',
     }),
 
-  deleteAccount: (account: string) =>
-    request<OverviewData>(`/api/accounts/${encodeURIComponent(account)}`, {
+  deleteAccount: (domain: string, account: string) =>
+    request<OverviewData>(accountPath(domain, account), {
       method: 'DELETE',
     }),
 

@@ -1,8 +1,19 @@
 export type QuotaValue = number | 'unlimited';
 
+export interface DomainConfig {
+  domain: string;
+  label: string;
+  role: string;
+  configured?: boolean;
+  accountCount?: number;
+}
+
 export interface MailAccount {
   account: string;
   email: string;
+  domain: string;
+  domainLabel: string;
+  role: string;
   diskUsedMb: number;
   quotaMb: QuotaValue;
   aliases: string[];
@@ -16,6 +27,7 @@ export interface MailAccount {
 export interface OverviewData {
   demoMode: boolean;
   domain: string;
+  domains: DomainConfig[];
   hestiaUser: string;
   webmailUrl: string;
   mailHost: string;
@@ -32,12 +44,14 @@ export interface AuthInfo {
   username?: string;
   demoMode: boolean;
   domain: string;
+  domains?: DomainConfig[];
   webmailUrl: string;
   mailHost: string;
   hestiaUser: string;
 }
 
 export interface CreateAccountPayload {
+  domain: string;
   account: string;
   password: string;
   quotaMb: QuotaValue;

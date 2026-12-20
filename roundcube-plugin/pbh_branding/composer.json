@@ -1,0 +1,10 @@
+{
+    "name": "purnabajaharsco/pbh_branding",
+    "description": "Purna Baja Harsco modern branding, logo, copyright footer, and Pegawai/Mitra role-based login for Roundcube Elastic skin",
+    "type": "roundcube-plugin",
+    "version": "1.0.0",
+    "license": "proprietary",
+    "require": {
+        "php": ">=7.4"
+    }
+}

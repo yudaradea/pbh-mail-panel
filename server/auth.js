@@ -65,13 +65,53 @@ export function requireAuth(req, res, next) {
   return next();
 }
 
+export function getConfiguredDomains() {
+  const fallbackDomain = (process.env.HESTIA_DOMAIN || 'purnabajaharsco.co.id').trim().toLowerCase();
+  const raw = (process.env.HESTIA_DOMAINS || '').trim();
+
+  if (!raw) {
+    return [
+      {
+        domain: fallbackDomain,
+        label: 'Pegawai',
+        role: 'pegawai',
+      },
+    ];
+  }
+
+  const parsed = raw
+    .split(',')
+    .map((entry) => entry.trim())
+    .filter(Boolean)
+    .map((entry, idx) => {
+      const [domainPart, labelPart] = entry.split(':').map((s) => (s || '').trim());
+      const domain = domainPart.toLowerCase();
+      const label = labelPart || (idx === 0 ? 'Pegawai' : domain.split('.')[0]);
+      const role = label
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-+|-+$/g, '') || `domain-${idx + 1}`;
+      return { domain, label, role };
+    })
+    .filter((item) => Boolean(item.domain));
+
+  if (parsed.length === 0) {
+    return [{ domain: fallbackDomain, label: 'Pegawai', role: 'pegawai' }];
+  }
+
+  return parsed;
+}
+
 export function getPublicConfig() {
   const demoMode = String(process.env.DEMO_MODE || 'true').toLowerCase() === 'true';
+  const domains = getConfiguredDomains();
+  const primaryDomain = domains[0]?.domain || process.env.HESTIA_DOMAIN || 'purnabajaharsco.co.id';
   return {
     demoMode,
-    domain: process.env.HESTIA_DOMAIN || 'purnabajaharsco.co.id',
-    webmailUrl: process.env.WEBMAIL_URL || 'https://webmail.purnabajaharsco.co.id',
-    mailHost: process.env.MAIL_HOST || 'mail.purnabajaharsco.co.id',
+    domain: primaryDomain,
+    domains,
+    webmailUrl: process.env.WEBMAIL_URL || `https://webmail.${primaryDomain}`,
+    mailHost: process.env.MAIL_HOST || `mail.${primaryDomain}`,
     hestiaUser: process.env.HESTIA_USER || 'adminPBH',
   };
 }

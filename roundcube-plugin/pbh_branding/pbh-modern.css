@@ -1,0 +1,608 @@
+/* =====================================================================
+ * Purna Baja Harsco — Modern Roundcube Branding (Elastic Skin)
+ * Palette:
+ *   Vermilion : #E83E1C (hover #CF3313, soft #FEF2EF)
+ *   Lime      : #8AC53F (soft #F2F9E8)
+ *   Ink       : #1E1C1C
+ *   Canvas    : #F6F7F9
+ * ===================================================================== */
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap');
+
+:root {
+  --pbh-brand: #E83E1C;
+  --pbh-brand-hover: #CF3313;
+  --pbh-brand-soft: #FEF2EF;
+  --pbh-brand-border: #FAD4CC;
+  --pbh-lime: #8AC53F;
+  --pbh-lime-dark: #4F7D18;
+  --pbh-lime-soft: #F2F9E8;
+  --pbh-ink: #1E1C1C;
+  --pbh-canvas: #F6F7F9;
+  --pbh-surface: #FFFFFF;
+  --pbh-line: #E7E9EE;
+  --pbh-muted: #64748B;
+}
+
+body {
+  font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif !important;
+}
+
+/* =====================================================================
+ * 1. HALAMAN LOGIN ROUNDCUBE (MODERN, MINIMALIS, ELEGAN)
+ * ===================================================================== */
+
+body.task-login {
+  background: var(--pbh-canvas) !important;
+  color: var(--pbh-ink) !important;
+  min-height: 100vh;
+  overflow-x: hidden;
+  position: relative;
+}
+
+/* Subtle top brand gradient bar */
+body.task-login::before {
+  content: "";
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: linear-gradient(90deg, #E83E1C 0%, #1E1C1C 52%, #8AC53F 100%);
+  z-index: 100;
+}
+
+/* Ambient glow accent blobs */
+body.task-login::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  background:
+    radial-gradient(520px circle at 92% 6%, rgba(232, 62, 28, 0.08), transparent 65%),
+    radial-gradient(480px circle at 8% 94%, rgba(138, 197, 63, 0.11), transparent 65%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+body.task-login #layout {
+  position: relative;
+  z-index: 1;
+  background: transparent !important;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  padding: 2rem 1rem 1.5rem;
+  box-sizing: border-box;
+}
+
+body.task-login #layout-content {
+  background: var(--pbh-surface) !important;
+  border: 1px solid var(--pbh-line) !important;
+  border-radius: 22px !important;
+  box-shadow: 0 20px 55px rgba(30, 28, 28, 0.08), 0 2px 6px rgba(30, 28, 28, 0.03) !important;
+  width: 100% !important;
+  max-width: 448px !important;
+  padding: 2.25rem 2rem 1.75rem !important;
+  margin: 0 auto !important;
+  height: auto !important;
+  max-height: none !important;
+  display: flex !important;
+  flex-direction: column;
+  align-items: stretch;
+  position: relative !important;
+  top: auto !important;
+  left: auto !important;
+  transform: none !important;
+  overflow: visible !important;
+}
+
+/* Logo di atas card login */
+body.task-login #logo {
+  display: block !important;
+  margin: 0 auto 0.75rem !important;
+  max-width: 245px !important;
+  width: 100% !important;
+  height: auto !important;
+  max-height: 62px !important;
+  object-fit: contain !important;
+  position: static !important;
+  top: auto !important;
+}
+
+/* Subjudul brand di bawah logo */
+.pbh-login-brand-head {
+  text-align: center;
+  margin-bottom: 1.5rem;
+}
+
+.pbh-login-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.3rem 0.75rem;
+  border-radius: 9999px;
+  background: var(--pbh-canvas);
+  border: 1px solid var(--pbh-line);
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: #475569;
+  letter-spacing: 0.01em;
+}
+
+.pbh-login-badge-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 9999px;
+  background: var(--pbh-lime);
+  box-shadow: 0 0 0 3px rgba(138, 197, 63, 0.22);
+}
+
+.pbh-login-subtitle {
+  margin: 0.8rem 0 0;
+  font-family: "Plus Jakarta Sans", "Inter", sans-serif;
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--pbh-ink);
+  letter-spacing: -0.02em;
+}
+
+.pbh-login-desc {
+  margin: 0.25rem 0 0;
+  font-size: 0.8125rem;
+  color: var(--pbh-muted);
+}
+
+/* Segmented role switcher: Pegawai | Mitra */
+.pbh-role-switcher {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.375rem;
+  padding: 0.3rem;
+  background: var(--pbh-canvas);
+  border: 1px solid var(--pbh-line);
+  border-radius: 14px;
+  margin-bottom: 1.15rem;
+}
+
+.pbh-role-btn {
+  appearance: none;
+  border: 1px solid transparent;
+  background: transparent;
+  color: #64748B;
+  font-family: "Plus Jakarta Sans", "Inter", sans-serif;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  padding: 0.6rem 0.75rem;
+  border-radius: 10px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  transition: all 0.18s ease;
+}
+
+.pbh-role-btn:hover {
+  color: var(--pbh-ink);
+}
+
+.pbh-role-btn svg {
+  width: 15px;
+  height: 15px;
+  opacity: 0.75;
+}
+
+.pbh-role-btn.is-active[data-role="pegawai"] {
+  background: #FFFFFF;
+  color: var(--pbh-brand);
+  border-color: var(--pbh-brand-border);
+  box-shadow: 0 2px 8px rgba(232, 62, 28, 0.10);
+}
+
+.pbh-role-btn.is-active[data-role="mitra"] {
+  background: #FFFFFF;
+  color: #0369A1;
+  border-color: #BAE6FD;
+  box-shadow: 0 2px 8px rgba(2, 132, 199, 0.12);
+}
+
+.pbh-role-btn.is-active svg {
+  opacity: 1;
+}
+
+/* Override form table Elastic menjadi layout vertikal bersih */
+body.task-login #login-form {
+  width: 100% !important;
+  max-width: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+
+body.task-login #login-form table {
+  width: 100% !important;
+  border-collapse: collapse !important;
+}
+
+body.task-login #login-form tr {
+  display: block !important;
+  margin-bottom: 0.9rem !important;
+}
+
+body.task-login #login-form td.title,
+body.task-login #login-form td.input {
+  display: block !important;
+  width: 100% !important;
+  padding: 0 !important;
+  border: 0 !important;
+  text-align: left !important;
+}
+
+body.task-login #login-form td.title label {
+  display: block !important;
+  font-size: 0.75rem !important;
+  font-weight: 600 !important;
+  color: #334155 !important;
+  margin-bottom: 0.4rem !important;
+  text-transform: none !important;
+}
+
+/* Wrapper input username + @domain suffix */
+.pbh-user-input-group {
+  display: flex;
+  align-items: stretch;
+  border: 1px solid #D8DDE6;
+  border-radius: 12px;
+  background: #FFFFFF;
+  overflow: hidden;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.pbh-user-input-group:focus-within {
+  border-color: var(--pbh-brand);
+  box-shadow: 0 0 0 3px rgba(232, 62, 28, 0.12);
+}
+
+.pbh-user-input-group.is-mitra:focus-within {
+  border-color: #0284C7;
+  box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.14);
+}
+
+body.task-login .pbh-user-input-group input#rcmloginuser {
+  border: 0 !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  height: 44px !important;
+  padding: 0 0.85rem !important;
+  font-size: 0.875rem !important;
+  color: var(--pbh-ink) !important;
+  background: transparent !important;
+}
+
+.pbh-domain-suffix {
+  display: inline-flex;
+  align-items: center;
+  padding: 0 0.8rem;
+  background: #F6F7F9;
+  border-left: 1px solid #E7E9EE;
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: #475569;
+  white-space: nowrap;
+  user-select: none;
+}
+
+.pbh-domain-suffix.is-mitra {
+  background: #F0F9FF;
+  color: #0369A1;
+  border-left-color: #BAE6FD;
+}
+
+.pbh-user-hint {
+  margin-top: 0.35rem;
+  font-size: 0.71rem;
+  color: #94A3B8;
+}
+
+body.task-login #login-form input#rcmloginpwd {
+  width: 100% !important;
+  height: 44px !important;
+  padding: 0 0.9rem !important;
+  border: 1px solid #D8DDE6 !important;
+  border-radius: 12px !important;
+  font-size: 0.875rem !important;
+  color: var(--pbh-ink) !important;
+  background: #FFFFFF !important;
+  box-shadow: none !important;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+body.task-login #login-form input#rcmloginpwd:focus {
+  border-color: var(--pbh-brand) !important;
+  box-shadow: 0 0 0 3px rgba(232, 62, 28, 0.12) !important;
+  outline: none !important;
+}
+
+/* Hilangkan icon prepend bawaan Elastic agar input lebih bersih */
+body.task-login #login-form .input-group-prepend {
+  display: none !important;
+}
+
+body.task-login #login-form .input-group {
+  display: block !important;
+  width: 100% !important;
+}
+
+/* Tombol Login utama */
+body.task-login #login-form p.formbuttons {
+  margin: 1.25rem 0 0 !important;
+  padding: 0 !important;
+}
+
+body.task-login #rcmloginsubmit {
+  width: 100% !important;
+  height: 46px !important;
+  border: 0 !important;
+  border-radius: 12px !important;
+  background: var(--pbh-brand) !important;
+  color: #FFFFFF !important;
+  font-family: "Plus Jakarta Sans", "Inter", sans-serif !important;
+  font-size: 0.9rem !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.01em;
+  box-shadow: 0 8px 20px rgba(232, 62, 28, 0.22) !important;
+  transition: background-color 0.16s ease, transform 0.1s ease, box-shadow 0.16s ease !important;
+  cursor: pointer !important;
+}
+
+body.task-login #rcmloginsubmit:hover {
+  background: var(--pbh-brand-hover) !important;
+  box-shadow: 0 10px 24px rgba(207, 51, 19, 0.28) !important;
+}
+
+body.task-login #rcmloginsubmit:active {
+  transform: scale(0.99);
+}
+
+/* Sembunyikan footer default "Roundcube Webmail" */
+body.task-login #bottomline,
+body.task-login .login-footer,
+body.task-login #login-footer {
+  display: none !important;
+}
+
+/* Copyright footer modern */
+.pbh-login-copyright {
+  position: relative;
+  z-index: 1;
+  text-align: center;
+  margin-top: 1.4rem;
+  font-size: 0.75rem;
+  color: #94A3B8;
+  line-height: 1.6;
+}
+
+.pbh-login-copyright strong {
+  color: #475569;
+  font-weight: 600;
+}
+
+/* Alert message styling di login */
+body.task-login #messagestack > div {
+  border-radius: 12px !important;
+  box-shadow: 0 12px 28px rgba(30, 28, 28, 0.12) !important;
+  font-size: 0.82rem !important;
+}
+
+/* =====================================================================
+ * 2. TAMPILAN DI DALAM ROUNDCUBE (SETELAH LOGIN — ELASTIC MODERN)
+ * ===================================================================== */
+
+body:not(.task-login) #layout-menu {
+  background: #1B1919 !important;
+  border-right: 1px solid rgba(255, 255, 255, 0.06) !important;
+}
+
+body:not(.task-login) #layout-menu .special-buttons a.logout {
+  color: #FCA5A5 !important;
+}
+
+body:not(.task-login) #layout-menu .popover-header {
+  background: #1B1919 !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
+}
+
+body:not(.task-login) #layout-menu a.logo {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 12px 10px !important;
+}
+
+body:not(.task-login) #layout-menu a.logo img,
+body:not(.task-login) #layout-menu #logo {
+  max-height: 36px !important;
+  max-width: 36px !important;
+  width: auto !important;
+  height: auto !important;
+  object-fit: contain !important;
+}
+
+/* Accent menu aktif pakai vermilion PBH */
+body:not(.task-login) #taskmenu a.selected {
+  color: #FFFFFF !important;
+  background: rgba(232, 62, 28, 0.22) !important;
+  border-left: 3px solid var(--pbh-brand) !important;
+}
+
+body:not(.task-login) #taskmenu a:hover:not(.selected) {
+  background: rgba(255, 255, 255, 0.07) !important;
+}
+
+body:not(.task-login) #taskmenu a.compose {
+  background: var(--pbh-brand) !important;
+  color: #FFFFFF !important;
+  border-radius: 10px !important;
+  margin: 0.4rem 0.5rem 0.75rem !important;
+  width: auto !important;
+  box-shadow: 0 4px 12px rgba(232, 62, 28, 0.32) !important;
+}
+
+body:not(.task-login) #taskmenu a.compose:hover {
+  background: var(--pbh-brand-hover) !important;
+}
+
+/* Header & List area bersih */
+body:not(.task-login) #layout-sidebar .header,
+body:not(.task-login) #layout-list .header,
+body:not(.task-login) #layout-content .header {
+  background: #FFFFFF !important;
+  border-bottom: 1px solid var(--pbh-line) !important;
+}
+
+body:not(.task-login) #layout-sidebar {
+  background: #FAFBFD !important;
+  border-right: 1px solid var(--pbh-line) !important;
+}
+
+body:not(.task-login) #layout-list {
+  border-right: 1px solid var(--pbh-line) !important;
+}
+
+/* Active folder & unread badge */
+body:not(.task-login) .listing.iconized li.selected > a {
+  color: var(--pbh-brand) !important;
+  background: var(--pbh-brand-soft) !important;
+  font-weight: 600 !important;
+  border-radius: 8px;
+}
+
+body:not(.task-login) .listing.iconized li a {
+  margin: 1px 6px;
+  border-radius: 8px;
+  transition: background-color 0.14s ease;
+}
+
+body:not(.task-login) .listing.iconized li a:hover {
+  background: #F1F5F9 !important;
+}
+
+body:not(.task-login) .listing li > a .unreadcount {
+  background: var(--pbh-brand) !important;
+  color: #FFFFFF !important;
+  font-weight: 700 !important;
+  border-radius: 9999px !important;
+}
+
+/* Primary buttons inside Roundcube */
+body:not(.task-login) .btn-primary,
+body:not(.task-login) button.btn-primary,
+body:not(.task-login) input.btn-primary {
+  background-color: var(--pbh-brand) !important;
+  border-color: var(--pbh-brand) !important;
+  border-radius: 10px !important;
+  font-weight: 600 !important;
+}
+
+body:not(.task-login) .btn-primary:hover,
+body:not(.task-login) .btn-primary:focus {
+  background-color: var(--pbh-brand-hover) !important;
+  border-color: var(--pbh-brand-hover) !important;
+}
+
+/* Message list selected row */
+body:not(.task-login) .messagelist tr.selected > td {
+  background-color: var(--pbh-brand-soft) !important;
+  color: var(--pbh-ink) !important;
+}
+
+body:not(.task-login) .messagelist tr.selected > td.flag,
+body:not(.task-login) .messagelist tr.selected > td.subject a {
+  color: var(--pbh-brand) !important;
+}
+
+body:not(.task-login) .messagelist tr.unread td.subject a {
+  font-weight: 700 !important;
+  color: var(--pbh-ink) !important;
+}
+
+/* Quota widget dengan aksen brand hijau lime */
+body:not(.task-login) #quotadisplay .quota-info {
+  font-size: 0.72rem !important;
+  color: #64748B !important;
+}
+
+body:not(.task-login) #quotadisplay .progress {
+  height: 6px !important;
+  border-radius: 9999px !important;
+  background: #E2E8F0 !important;
+}
+
+body:not(.task-login) #quotadisplay .progress-bar {
+  background-color: var(--pbh-lime) !important;
+  border-radius: 9999px !important;
+}
+
+/* Brand bar kecil di sidebar header & copyright di bawah */
+.pbh-app-brand-strip {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.6rem 0.9rem;
+  background: #FFFFFF;
+  border-bottom: 1px solid var(--pbh-line);
+}
+
+.pbh-app-brand-strip img {
+  height: 22px;
+  width: auto;
+  max-width: 155px;
+  object-fit: contain;
+}
+
+.pbh-app-copyright {
+  padding: 0.45rem 0.75rem;
+  text-align: center;
+  font-size: 0.68rem;
+  color: #94A3B8;
+  border-top: 1px solid var(--pbh-line);
+  background: #FFFFFF;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Dark mode tweaks untuk pengguna yang mengaktifkan Dark Mode di Elastic */
+html.dark-mode body:not(.task-login) #layout-sidebar,
+html.dark-mode body:not(.task-login) #layout-sidebar .header,
+html.dark-mode body:not(.task-login) #layout-list .header,
+html.dark-mode body:not(.task-login) #layout-content .header,
+html.dark-mode .pbh-app-brand-strip,
+html.dark-mode .pbh-app-copyright {
+  background: #1C1F26 !important;
+  border-color: #2E3440 !important;
+  color: #CBD5E1 !important;
+}
+
+html.dark-mode .pbh-app-brand-strip img {
+  filter: brightness(0) invert(1);
+}
+
+/* Responsif mobile */
+@media (max-width: 480px) {
+  body.task-login #layout-content {
+    padding: 1.75rem 1.25rem 1.5rem !important;
+    border-radius: 18px !important;
+  }
+
+  .pbh-domain-suffix {
+    font-size: 0.66rem;
+    padding: 0 0.55rem;
+  }
+}
