@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   Search,
   ExternalLink,
@@ -13,6 +13,8 @@ import {
   CornerUpRight,
   AtSign,
   Filter,
+  ChevronLeft,
+  ChevronRight,
 } from 'lucide-react';
 import type { DomainConfig, MailAccount } from '../types';
 import {
@@ -25,6 +27,26 @@ import {
 
 type StatusFilter = 'all' | 'active' | 'suspended';
 type SortOption = 'name' | 'used_desc' | 'quota_desc';
+type PageSize = 10 | 50 | 100;
+
+const PAGE_SIZE_OPTIONS: PageSize[] = [10, 50, 100];
+
+function buildPageNumbers(current: number, total: number): Array<number | 'ellipsis'> {
+  if (total <= 7) {
+    return Array.from({ length: total }, (_, idx) => idx + 1);
+  }
+  const pages: Array<number | 'ellipsis'> = [1];
+  const left = Math.max(2, current - 1);
+  const right = Math.min(total - 1, current + 1);
+
+  if (left > 2) pages.push('ellipsis');
+  for (let p = left; p <= right; p += 1) {
+    pages.push(p);
+  }
+  if (right < total - 1) pages.push('ellipsis');
+  pages.push(total);
+  return pages;
+}
 
 interface AccountTableProps {
   accounts: MailAccount[];
@@ -55,6 +77,12 @@ export function AccountTable({
   const [domainFilter, setDomainFilter] = useState<string>('all');
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('all');
   const [sortBy, setSortBy] = useState<SortOption>('name');
+  const [pageSize, setPageSize] = useState<PageSize>(10);
+  const [currentPage, setCurrentPage] = useState(1);
+
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [search, domainFilter, statusFilter, sortBy, pageSize]);
 
   const domainTabs = useMemo(() => {
     const items = domains.map((cfg) => ({
@@ -95,6 +123,20 @@ export function AccountTable({
       return a.email.localeCompare(b.email);
     });
   }, [accounts, search, domainFilter, statusFilter, sortBy]);
+
+  const totalItems = filteredAccounts.length;
+  const totalPages = Math.max(1, Math.ceil(totalItems / pageSize));
+  const safePage = Math.min(currentPage, totalPages);
+  const startIdx = (safePage - 1) * pageSize;
+  const endIdx = Math.min(startIdx + pageSize, totalItems);
+  const paginatedAccounts = useMemo(
+    () => filteredAccounts.slice(startIdx, endIdx),
+    [filteredAccounts, startIdx, endIdx]
+  );
+  const pageNumbers = useMemo(
+    () => buildPageNumbers(safePage, totalPages),
+    [safePage, totalPages]
+  );
 
   function renderRoleBadge(acc: MailAccount) {
     const isMitra = acc.role === 'mitra';
@@ -234,7 +276,7 @@ export function AccountTable({
                 </tr>
               </thead>
               <tbody className="divide-y divide-[#F1F3F6]">
-                {filteredAccounts.map((acc) => {
+                {paginatedAccounts.map((acc) => {
                   const rowKey = `${acc.domain}:${acc.account}`;
                   const pct = calcPercent(acc.diskUsedMb, acc.quotaMb);
                   const isBusy = busyAccountKey === rowKey;
@@ -414,7 +456,7 @@ export function AccountTable({
 
           {/* Mobile & Tablet Cards */}
           <div className="lg:hidden grid grid-cols-1 md:grid-cols-2 gap-3 p-4 bg-[#FAFBFC]">
-            {filteredAccounts.map((acc) => {
+            {paginatedAccounts.map((acc) => {
               const rowKey = `${acc.domain}:${acc.account}`;
               const pct = calcPercent(acc.diskUsedMb, acc.quotaMb);
               const isBusy = busyAccountKey === rowKey;
@@ -531,6 +573,84 @@ export function AccountTable({
                 </div>
               );
             })}
+          </div>
+
+          {/* Pagination Footer Bar */}
+          <div className="px-4 sm:px-5 py-3.5 bg-[#FAFBFC] border-t border-[#F1F3F6] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            {/* Page size selector & range info */}
+            <div className="flex flex-wrap items-center justify-between sm:justify-start gap-3 text-xs text-slate-500">
+              <div className="flex items-center gap-2">
+                <span>Tampilkan</span>
+                <select
+                  value={pageSize}
+                  onChange={(e) => setPageSize(Number(e.target.value) as PageSize)}
+                  aria-label="Jumlah akun per halaman"
+                  className="h-8 px-2.5 pr-6 rounded-lg border border-[#DCE0E8] bg-white text-xs font-semibold text-[#1E1C1C] tabular-nums focus:outline-none focus:border-[#E83E1C] focus:ring-2 focus:ring-[#E83E1C]/12 transition-all"
+                >
+                  {PAGE_SIZE_OPTIONS.map((size) => (
+                    <option key={size} value={size}>
+                      {size}
+                    </option>
+                  ))}
+                </select>
+                <span>/ halaman</span>
+              </div>
+              <span className="tabular-nums text-slate-500">
+                Menampilkan{' '}
+                <strong className="font-semibold text-[#1E1C1C]">
+                  {startIdx + 1}–{endIdx}
+                </strong>{' '}
+                dari <strong className="font-semibold text-[#1E1C1C]">{totalItems}</strong> akun
+              </span>
+            </div>
+
+            {/* Page navigation */}
+            <div className="flex items-center justify-center sm:justify-end gap-1">
+              <button
+                type="button"
+                disabled={safePage <= 1}
+                onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
+                aria-label="Halaman sebelumnya"
+                className="h-8 min-w-8 px-2 rounded-lg border border-[#DCE0E8] bg-white hover:bg-[#F6F7F9] text-slate-600 inline-flex items-center justify-center transition-colors disabled:opacity-40 disabled:hover:bg-white"
+              >
+                <ChevronLeft className="w-4 h-4" />
+              </button>
+
+              {pageNumbers.map((item, idx) =>
+                item === 'ellipsis' ? (
+                  <span
+                    key={`ellipsis-${idx}`}
+                    className="h-8 min-w-7 inline-flex items-center justify-center text-xs text-slate-400 select-none"
+                  >
+                    …
+                  </span>
+                ) : (
+                  <button
+                    key={item}
+                    type="button"
+                    onClick={() => setCurrentPage(item)}
+                    aria-current={item === safePage ? 'page' : undefined}
+                    className={`h-8 min-w-8 px-2.5 rounded-lg text-xs font-semibold tabular-nums border transition-all ${
+                      item === safePage
+                        ? 'bg-[#E83E1C] border-[#E83E1C] text-white shadow-xs'
+                        : 'bg-white border-[#DCE0E8] text-slate-600 hover:bg-[#F6F7F9] hover:text-[#1E1C1C]'
+                    }`}
+                  >
+                    {item}
+                  </button>
+                )
+              )}
+
+              <button
+                type="button"
+                disabled={safePage >= totalPages}
+                onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
+                aria-label="Halaman berikutnya"
+                className="h-8 min-w-8 px-2 rounded-lg border border-[#DCE0E8] bg-white hover:bg-[#F6F7F9] text-slate-600 inline-flex items-center justify-center transition-colors disabled:opacity-40 disabled:hover:bg-white"
+              >
+                <ChevronRight className="w-4 h-4" />
+              </button>
+            </div>
           </div>
         </>
       )}
