@@ -12,8 +12,8 @@
     return {
       company: env.company || 'PT Purna Baja Harsco',
       year: env.year || String(new Date().getFullYear()),
-      logoFull: env.logoFull || 'plugins/pbh_branding/assets/logo-pbh.png',
-      logoMark: env.logoMark || 'plugins/pbh_branding/assets/logo-pbh-mark.png',
+      logoFull: env.logoFull || 'skins/elastic/images/pbh-logo.png',
+      logoMark: env.logoMark || 'skins/elastic/images/pbh-logo-mark.png',
       domains: domains,
     };
   }
@@ -33,9 +33,15 @@
     if (form.dataset.pbhEnhanced === '1') return;
     form.dataset.pbhEnhanced = '1';
 
-    // Pastikan logo penuh PBH terpasang tajam di atas form login
+    // Pastikan logo penuh PBH terpasang tajam di atas form login (dengan fallback otomatis)
     var logoEl = document.getElementById('logo');
     if (logoEl && logoEl.tagName === 'IMG') {
+      logoEl.onerror = function () {
+        if (!logoEl.dataset.pbhFallback) {
+          logoEl.dataset.pbhFallback = '1';
+          logoEl.src = 'images/pbh-logo.png';
+        }
+      };
       logoEl.src = cfg.logoFull;
       logoEl.alt = cfg.company;
     }
@@ -216,9 +222,15 @@
   }
 
   function enhanceAppUI(cfg) {
-    // Ganti logo kecil di menu kiri Roundcube dengan emblem PBH
+    // Ganti logo kecil di menu kiri Roundcube dengan emblem PBH (dengan fallback otomatis)
     var menuLogo = document.querySelector('#layout-menu #logo, #layout-menu a.logo img');
     if (menuLogo && menuLogo.tagName === 'IMG') {
+      menuLogo.onerror = function () {
+        if (!menuLogo.dataset.pbhFallback) {
+          menuLogo.dataset.pbhFallback = '1';
+          menuLogo.src = 'images/pbh-logo-mark.png';
+        }
+      };
       menuLogo.src = cfg.logoMark;
       menuLogo.alt = cfg.company;
     }
@@ -228,7 +240,16 @@
     if (sidebar && !sidebar.querySelector('.pbh-app-brand-strip')) {
       var strip = document.createElement('div');
       strip.className = 'pbh-app-brand-strip';
-      strip.innerHTML = '<img src="' + cfg.logoFull + '" alt="' + cfg.company + '" />';
+      var stripImg = document.createElement('img');
+      stripImg.src = cfg.logoFull;
+      stripImg.alt = cfg.company;
+      stripImg.onerror = function () {
+        if (!stripImg.dataset.pbhFallback) {
+          stripImg.dataset.pbhFallback = '1';
+          stripImg.src = 'images/pbh-logo.png';
+        }
+      };
+      strip.appendChild(stripImg);
       sidebar.insertBefore(strip, sidebar.firstChild);
     }
 

@@ -55,6 +55,13 @@ cp -f "$PLUGIN_SRC/assets/logo-pbh-mark.png" "$RC_PUBLIC/images/pbh-logo-mark.pn
 cp -f "$PLUGIN_SRC/assets/logo-pbh.png" "$RC_PUBLIC/skins/elastic/images/pbh-logo.png"
 cp -f "$PLUGIN_SRC/assets/logo-pbh-mark.png" "$RC_PUBLIC/skins/elastic/images/pbh-logo-mark.png"
 
+if [ "$RC_PUBLIC" != "$RC_ROOT" ]; then
+  mkdir -p "$RC_ROOT/skins/elastic/images"
+  cp -f "$PLUGIN_SRC/assets/logo-pbh.png" "$RC_ROOT/skins/elastic/images/pbh-logo.png"
+  cp -f "$PLUGIN_SRC/assets/logo-pbh-mark.png" "$RC_ROOT/skins/elastic/images/pbh-logo-mark.png"
+  chmod 644 "$RC_ROOT/skins/elastic/images/pbh-logo.png" "$RC_ROOT/skins/elastic/images/pbh-logo-mark.png"
+fi
+
 chmod -R a+rX "$RC_ROOT/plugins/pbh_branding"
 if [ -d "$RC_PUBLIC/plugins/pbh_branding" ]; then
   chmod -R a+rX "$RC_PUBLIC/plugins/pbh_branding"
@@ -69,6 +76,9 @@ if id hestiamail >/dev/null 2>&1; then
   fi
   chown hestiamail:www-data "$RC_PUBLIC/images/pbh-logo.png" "$RC_PUBLIC/images/pbh-logo-mark.png" \
                             "$RC_PUBLIC/skins/elastic/images/pbh-logo.png" "$RC_PUBLIC/skins/elastic/images/pbh-logo-mark.png"
+  if [ "$RC_PUBLIC" != "$RC_ROOT" ]; then
+    chown hestiamail:www-data "$RC_ROOT/skins/elastic/images/pbh-logo.png" "$RC_ROOT/skins/elastic/images/pbh-logo-mark.png"
+  fi
 fi
 
 echo "==> [Roundcube 2/4] Mengaktifkan plugin & branding di $RC_CONFIG..."

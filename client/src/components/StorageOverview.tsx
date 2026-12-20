@@ -36,9 +36,9 @@ export function StorageOverview({
   }));
 
   return (
-    <section className="grid grid-cols-1 xl:grid-cols-12 gap-4">
+    <section className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-12 gap-4">
       {/* Main storage capacity card */}
-      <div className="xl:col-span-6 bg-white border border-[#E7E9EE] rounded-2xl p-5 shadow-[0_1px_3px_rgba(30,28,28,0.03)] flex flex-col justify-between">
+      <div className="md:col-span-2 xl:col-span-6 bg-white border border-[#E7E9EE] rounded-2xl p-5 shadow-[0_1px_3px_rgba(30,28,28,0.03)] flex flex-col justify-between">
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-xl bg-[#FEF2EF] border border-[#FAD4CC] flex items-center justify-center shrink-0">
@@ -113,7 +113,7 @@ export function StorageOverview({
       </div>
 
       {/* Account stats card with Pegawai / Mitra breakdown */}
-      <div className="xl:col-span-3 bg-white border border-[#E7E9EE] rounded-2xl p-5 shadow-[0_1px_3px_rgba(30,28,28,0.03)] flex flex-col justify-between">
+      <div className="md:col-span-1 xl:col-span-3 bg-white border border-[#E7E9EE] rounded-2xl p-5 shadow-[0_1px_3px_rgba(30,28,28,0.03)] flex flex-col justify-between">
         <div className="flex items-center gap-3">
           <div className="w-10 h-10 rounded-xl bg-[#F2F9E8] border border-[#D6EBB8] flex items-center justify-center shrink-0">
             <Users className="w-5 h-5 text-[#5A8D1E]" />
@@ -165,7 +165,7 @@ export function StorageOverview({
       </div>
 
       {/* Quick server endpoints card */}
-      <div className="xl:col-span-3 bg-white border border-[#E7E9EE] rounded-2xl p-5 shadow-[0_1px_3px_rgba(30,28,28,0.03)] flex flex-col justify-between">
+      <div className="md:col-span-1 xl:col-span-3 bg-white border border-[#E7E9EE] rounded-2xl p-5 shadow-[0_1px_3px_rgba(30,28,28,0.03)] flex flex-col justify-between">
         <div className="flex items-center gap-3">
           <div className="w-10 h-10 rounded-xl bg-slate-100 border border-slate-200 flex items-center justify-center shrink-0">
             <Globe className="w-5 h-5 text-slate-700" />

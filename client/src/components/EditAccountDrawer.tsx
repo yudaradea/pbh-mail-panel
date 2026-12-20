@@ -134,7 +134,7 @@ export function EditAccountDrawer({
         onClick={onClose}
       />
 
-      <aside className="relative z-10 w-full max-w-[460px] h-full bg-white border-l border-[#E7E9EE] shadow-2xl flex flex-col animate-slide-in-right">
+      <aside className="relative z-10 w-full sm:max-w-[460px] h-full bg-white border-l border-[#E7E9EE] shadow-2xl flex flex-col animate-slide-in-right">
         {/* Header */}
         <div className="px-6 py-5 border-b border-[#F1F3F6] shrink-0">
           <div className="flex items-start justify-between gap-3">

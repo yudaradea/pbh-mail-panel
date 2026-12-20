@@ -309,7 +309,8 @@ export default function App() {
                 className="h-9 sm:h-10 px-3.5 sm:px-4 rounded-xl bg-[#E83E1C] hover:bg-[#CF3313] active:scale-[0.99] text-white text-xs sm:text-sm font-semibold inline-flex items-center gap-1.5 shadow-sm shadow-[#E83E1C]/20 transition-all shrink-0"
               >
                 <Plus className="w-4 h-4" />
-                <span>Tambah Akun Email</span>
+                <span className="sm:hidden">Tambah</span>
+                <span className="hidden sm:inline">Tambah Akun Email</span>
               </button>
             )}
           </div>

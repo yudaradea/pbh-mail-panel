@@ -25,11 +25,11 @@ $block = <<<'PHP'
 $config['product_name'] = 'Purna Baja Harsco Webmail';
 $config['skin'] = 'elastic';
 $config['skin_logo'] = array(
-    'elastic:login'        => 'images/pbh-logo.png',
-    'elastic:login[small]' => 'images/pbh-logo.png',
-    'elastic:*[small]'     => 'images/pbh-logo-mark.png',
-    'elastic:*'            => 'images/pbh-logo-mark.png',
-    'login'                => 'images/pbh-logo.png',
+    'elastic:login'        => 'skins/elastic/images/pbh-logo.png',
+    'elastic:login[small]' => 'skins/elastic/images/pbh-logo.png',
+    'elastic:*[small]'     => 'skins/elastic/images/pbh-logo-mark.png',
+    'elastic:*'            => 'skins/elastic/images/pbh-logo-mark.png',
+    'login'                => 'skins/elastic/images/pbh-logo.png',
 );
 if (!isset($config['plugins']) || !is_array($config['plugins'])) {
     $config['plugins'] = array();

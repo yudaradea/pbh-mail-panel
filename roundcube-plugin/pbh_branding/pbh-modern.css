@@ -84,31 +84,36 @@ body.task-login #layout-content {
   box-shadow: 0 20px 55px rgba(30, 28, 28, 0.08), 0 2px 6px rgba(30, 28, 28, 0.03) !important;
   width: 100% !important;
   max-width: 448px !important;
-  padding: 2.25rem 2rem 1.75rem !important;
+  padding: 2rem 2rem 1.85rem !important;
   margin: 0 auto !important;
+  flex: 0 0 auto !important;
   height: auto !important;
+  min-height: 0 !important;
   max-height: none !important;
   display: flex !important;
   flex-direction: column;
   align-items: stretch;
+  justify-content: flex-start;
   position: relative !important;
   top: auto !important;
   left: auto !important;
   transform: none !important;
   overflow: visible !important;
+  box-sizing: border-box;
 }
 
 /* Logo di atas card login */
 body.task-login #logo {
   display: block !important;
   margin: 0 auto 0.75rem !important;
-  max-width: 245px !important;
-  width: 100% !important;
+  max-width: 230px !important;
+  width: auto !important;
   height: auto !important;
-  max-height: 62px !important;
+  max-height: 58px !important;
   object-fit: contain !important;
   position: static !important;
   top: auto !important;
+  flex: 0 0 auto !important;
 }
 
 /* Subjudul brand di bawah logo */
@@ -218,6 +223,7 @@ body.task-login #login-form {
   max-width: none !important;
   margin: 0 !important;
   padding: 0 !important;
+  flex: 0 0 auto !important;
   background: transparent !important;
   border: 0 !important;
   box-shadow: none !important;
@@ -594,15 +600,91 @@ html.dark-mode .pbh-app-brand-strip img {
   filter: brightness(0) invert(1);
 }
 
-/* Responsif mobile */
-@media (max-width: 480px) {
+/* Responsif Tablet & Mobile */
+@media (max-width: 1024px) {
+  body.task-login #layout {
+    padding: 1.75rem 1.25rem 1.5rem;
+  }
+
   body.task-login #layout-content {
-    padding: 1.75rem 1.25rem 1.5rem !important;
+    max-width: 440px !important;
+  }
+}
+
+@media (max-width: 768px) {
+  body:not(.task-login) .pbh-app-brand-strip {
+    padding: 0.5rem 0.75rem;
+  }
+
+  body:not(.task-login) .pbh-app-brand-strip img {
+    height: 20px;
+  }
+
+  body:not(.task-login) .pbh-app-copyright {
+    font-size: 0.65rem;
+    padding: 0.4rem 0.5rem;
+  }
+}
+
+@media (max-width: 520px) {
+  body.task-login #layout {
+    padding: 1.25rem 0.9rem 1.25rem;
+    justify-content: center;
+  }
+
+  body.task-login #layout-content {
+    padding: 1.65rem 1.25rem 1.5rem !important;
     border-radius: 18px !important;
   }
 
+  body.task-login #logo {
+    max-width: 190px !important;
+    max-height: 48px !important;
+  }
+
+  .pbh-login-subtitle {
+    font-size: 1.05rem;
+  }
+
+  .pbh-login-desc {
+    font-size: 0.78rem;
+  }
+
+  .pbh-role-btn {
+    min-height: 44px;
+    font-size: 0.8rem;
+    padding: 0.5rem 0.6rem;
+  }
+
+  /* Stack username input & @domain suffix vertikal agar tidak sempit di HP */
+  .pbh-user-input-group {
+    flex-direction: column;
+  }
+
+  body.task-login .pbh-user-input-group input#rcmloginuser {
+    width: 100% !important;
+    height: 44px !important;
+  }
+
   .pbh-domain-suffix {
-    font-size: 0.66rem;
-    padding: 0 0.55rem;
+    border-left: 0;
+    border-top: 1px solid #E7E9EE;
+    padding: 0.45rem 0.85rem;
+    font-size: 0.73rem;
+    justify-content: flex-start;
+  }
+
+  .pbh-domain-suffix.is-mitra {
+    border-left-color: transparent;
+    border-top-color: #BAE6FD;
+  }
+
+  body.task-login #login-form input#rcmloginpwd {
+    height: 44px !important;
+  }
+
+  body.task-login #rcmloginsubmit {
+    min-height: 46px !important;
+    height: 46px !important;
   }
 }

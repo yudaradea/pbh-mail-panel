@@ -223,7 +223,7 @@ export function AccountTable({
       ) : (
         <>
           {/* Desktop Table */}
-          <div className="hidden md:block overflow-x-auto">
+          <div className="hidden lg:block overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
                 <tr className="bg-[#FAFBFC] border-b border-[#F1F3F6] text-[11px] font-semibold uppercase tracking-wider text-slate-400">
@@ -412,13 +412,19 @@ export function AccountTable({
             </table>
           </div>
 
-          {/* Mobile Cards */}
-          <div className="md:hidden divide-y divide-[#F1F3F6]">
+          {/* Mobile & Tablet Cards */}
+          <div className="lg:hidden grid grid-cols-1 md:grid-cols-2 gap-3 p-4 bg-[#FAFBFC]">
             {filteredAccounts.map((acc) => {
               const rowKey = `${acc.domain}:${acc.account}`;
               const pct = calcPercent(acc.diskUsedMb, acc.quotaMb);
+              const isBusy = busyAccountKey === rowKey;
               return (
-                <div key={rowKey} className="p-4 space-y-3">
+                <div
+                  key={rowKey}
+                  className={`p-4 space-y-3 bg-white border border-[#E7E9EE] rounded-2xl shadow-[0_1px_2px_rgba(30,28,28,0.02)] ${
+                    acc.suspended ? 'bg-slate-50/70' : ''
+                  }`}
+                >
                   <div className="flex items-start justify-between gap-2">
                     <div className="flex items-center gap-3 min-w-0">
                       <div
@@ -432,7 +438,7 @@ export function AccountTable({
                         <p className="text-sm font-semibold text-[#1E1C1C] truncate">
                           {acc.email}
                         </p>
-                        <div className="flex items-center gap-1.5 mt-1">
+                        <div className="flex flex-wrap items-center gap-1.5 mt-1">
                           {renderRoleBadge(acc)}
                           {acc.suspended ? (
                             <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#FEF2EF] text-[#E83E1C] text-[10px] font-semibold">
@@ -449,7 +455,8 @@ export function AccountTable({
                     <button
                       type="button"
                       onClick={() => onCopy(acc.email, 'Alamat email')}
-                      className="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100"
+                      className="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 shrink-0"
+                      aria-label="Salin alamat email"
                     >
                       <Copy className="w-4 h-4" />
                     </button>
@@ -495,8 +502,27 @@ export function AccountTable({
                     </button>
                     <button
                       type="button"
+                      disabled={isBusy}
+                      onClick={() => onToggleSuspend(acc)}
+                      title={acc.suspended ? 'Aktifkan kembali' : 'Tangguhkan akun'}
+                      className={`h-9 w-9 inline-flex items-center justify-center rounded-lg border transition-colors disabled:opacity-50 ${
+                        acc.suspended
+                          ? 'border-[#D6EBB8] text-[#5A8D1E] bg-[#F2F9E8]'
+                          : 'border-[#E7E9EE] text-slate-500 hover:text-amber-600'
+                      }`}
+                      aria-label={acc.suspended ? 'Aktifkan akun' : 'Tangguhkan akun'}
+                    >
+                      {acc.suspended ? (
+                        <PlayCircle className="w-4 h-4" />
+                      ) : (
+                        <PauseCircle className="w-4 h-4" />
+                      )}
+                    </button>
+                    <button
+                      type="button"
+                      disabled={isBusy}
                       onClick={() => onDelete(acc)}
-                      className="h-9 w-9 inline-flex items-center justify-center rounded-lg text-slate-400 border border-[#E7E9EE] hover:text-[#E83E1C]"
+                      className="h-9 w-9 inline-flex items-center justify-center rounded-lg text-slate-400 border border-[#E7E9EE] hover:text-[#E83E1C] disabled:opacity-50"
                       aria-label="Hapus"
                     >
                       <Trash2 className="w-4 h-4" />

@@ -259,7 +259,7 @@ export function CreateAccountModal({
               <label htmlFor="create-account" className="block text-xs font-semibold text-slate-700 mb-1.5">
                 Username Email
               </label>
-              <div className="flex items-stretch rounded-xl border border-[#DCE0E8] focus-within:border-[#E83E1C] focus-within:ring-3 focus-within:ring-[#E83E1C]/12 transition-all overflow-hidden">
+              <div className="flex flex-col sm:flex-row sm:items-stretch rounded-xl border border-[#DCE0E8] focus-within:border-[#E83E1C] focus-within:ring-3 focus-within:ring-[#E83E1C]/12 transition-all overflow-hidden">
                 <input
                   id="create-account"
                   type="text"
@@ -271,7 +271,7 @@ export function CreateAccountModal({
                   placeholder={activeCfg.role === 'mitra' ? 'nama.mitra' : 'nama.pegawai'}
                   className="flex-1 min-w-0 h-10 px-3.5 text-sm text-[#1E1C1C] placeholder:text-slate-400 focus:outline-none"
                 />
-                <span className="inline-flex items-center px-3 bg-[#F6F7F9] border-l border-[#E7E9EE] text-xs font-semibold text-slate-500 select-none shrink-0">
+                <span className="inline-flex items-center px-3 py-2 sm:py-0 bg-[#F6F7F9] border-t sm:border-t-0 sm:border-l border-[#E7E9EE] text-xs font-semibold text-slate-500 select-none shrink-0">
                   @{activeCfg.domain}
                 </span>
               </div>
