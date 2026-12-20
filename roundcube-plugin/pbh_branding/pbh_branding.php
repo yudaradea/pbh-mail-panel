@@ -35,9 +35,10 @@ class pbh_branding extends rcube_plugin
         $rcmail = rcmail::get_instance();
         $asset_ver = '1.0.0';
 
-        // Sisipkan stylesheet & script plugin dengan path relatif aman
-        $this->include_stylesheet('pbh-modern.css?v=' . $asset_ver);
-        $this->include_script('pbh-ui.js?v=' . $asset_ver);
+        // Sisipkan stylesheet & script plugin tanpa query string (?v=)
+        // karena Roundcube memeriksa file_exists() dan otomatis menambah ?s=<mtime>
+        $this->include_stylesheet('pbh-modern.css');
+        $this->include_script('pbh-ui.js');
 
         $rcmail->output->set_env('pbh_config', array(
             'company'   => 'PT Purna Baja Harsco',
