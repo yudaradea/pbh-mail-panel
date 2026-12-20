@@ -12,9 +12,10 @@
     return {
       company: env.company || 'PT Purna Baja Harsco',
       year: env.year || String(new Date().getFullYear()),
-      logoFull: env.logoFull || 'skins/elastic/images/pbh-logo.png?v=1.0.2',
-      logoMark: env.logoMark || 'skins/elastic/images/pbh-logo-mark-dark.png?v=1.0.2',
-      watermarkUrl: env.watermarkUrl || 'skins/elastic/pbh-watermark.html?v=1.0.2',
+      logoFull: env.logoFull || 'skins/elastic/images/pbh-logo.png?v=1.0.3',
+      logoMark: env.logoMark || 'skins/elastic/images/pbh-logo-mark-dark.png?v=1.0.3',
+      faviconUrl: env.faviconUrl || 'skins/elastic/images/favicon.ico?v=1.0.3',
+      watermarkUrl: env.watermarkUrl || 'skins/elastic/pbh-watermark.html?v=1.0.3',
       domains: domains,
     };
   }
@@ -335,8 +336,28 @@
     }
   }
 
+  function setFavicon(cfg) {
+    if (!document.head || !cfg.faviconUrl) return;
+    var existing = document.querySelectorAll('link[rel*="icon"]');
+    Array.prototype.forEach.call(existing, function (el) {
+      el.parentNode && el.parentNode.removeChild(el);
+    });
+    var ico = document.createElement('link');
+    ico.rel = 'icon';
+    ico.type = 'image/x-icon';
+    ico.href = cfg.faviconUrl;
+    document.head.appendChild(ico);
+
+    var shortcut = document.createElement('link');
+    shortcut.rel = 'shortcut icon';
+    shortcut.type = 'image/x-icon';
+    shortcut.href = cfg.faviconUrl;
+    document.head.appendChild(shortcut);
+  }
+
   function bootstrap() {
     var cfg = getConfig();
+    setFavicon(cfg);
     if (document.body.classList.contains('task-login')) {
       enhanceLoginPage(cfg);
     } else {

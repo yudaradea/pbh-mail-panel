@@ -43,9 +43,10 @@ class pbh_branding extends rcube_plugin
         $rcmail->output->set_env('pbh_config', array(
             'company'      => 'PT Purna Baja Harsco',
             'year'         => date('Y'),
-            'logoFull'     => 'skins/elastic/images/pbh-logo.png?v=1.0.2',
-            'logoMark'     => 'skins/elastic/images/pbh-logo-mark-dark.png?v=1.0.2',
-            'watermarkUrl' => 'skins/elastic/pbh-watermark.html?v=1.0.2',
+            'logoFull'     => 'skins/elastic/images/pbh-logo.png?v=1.0.3',
+            'logoMark'     => 'skins/elastic/images/pbh-logo-mark-dark.png?v=1.0.3',
+            'faviconUrl'   => 'skins/elastic/images/favicon.ico?v=1.0.3',
+            'watermarkUrl' => 'skins/elastic/pbh-watermark.html?v=1.0.3',
             'task'         => $rcmail->task,
             'template'     => isset($args['template']) ? $args['template'] : '',
             'domains'      => array_values($this->domains),

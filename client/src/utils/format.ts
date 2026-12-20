@@ -5,8 +5,9 @@ export function formatSize(mb: QuotaValue): string {
   if (!Number.isFinite(mb) || mb <= 0) return '0 MB';
   if (mb >= 1024) {
     const gb = mb / 1024;
-    const formatted = gb % 1 === 0 ? gb.toFixed(0) : gb >= 10 ? gb.toFixed(1) : gb.toFixed(2);
-    return `${formatted} GB`;
+    if (gb % 1 === 0) return `${gb.toFixed(0)} GB`;
+    const displayGb = gb % 1 > 0.995 ? Math.floor(gb * 100) / 100 : gb;
+    return `${displayGb.toFixed(2)} GB`;
   }
   return `${mb % 1 === 0 ? mb.toFixed(0) : mb.toFixed(1)} MB`;
 }
@@ -14,7 +15,15 @@ export function formatSize(mb: QuotaValue): string {
 export function calcPercent(usedMb: number, quotaMb: QuotaValue): number {
   if (quotaMb === 'unlimited' || quotaMb <= 0) return 0;
   const pct = (usedMb / quotaMb) * 100;
-  return Math.min(100, Math.max(0, Math.round(pct * 10) / 10));
+  return Math.min(100, Math.max(0, Math.round(pct * 100) / 100));
+}
+
+export function formatPercentLabel(usedMb: number, quotaMb: QuotaValue): string {
+  if (quotaMb === 'unlimited' || quotaMb <= 0 || usedMb <= 0) return '0%';
+  const rawPct = (usedMb / quotaMb) * 100;
+  if (rawPct < 0.01) return '< 0.01%';
+  if (rawPct < 0.1) return `${rawPct.toFixed(2)}%`;
+  return `${rawPct.toFixed(1)}%`;
 }
 
 export function getStorageBarColor(percent: number): string {

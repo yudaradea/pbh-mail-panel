@@ -48,32 +48,39 @@ if [ "$RC_PUBLIC" != "$RC_ROOT" ]; then
   fi
 fi
 
-# Salin juga logo & watermark ke folder skins/elastic agar tampil di rel kiri & preview pane kanan
+# Salin juga logo, favicon & watermark ke folder skins/elastic agar tampil di rel kiri, tab browser & preview pane kanan
 # Gunakan rm -f sebelum cp -f agar jika file lama berupa symlink ke /usr/share/roundcube ikut terganti aman
 mkdir -p "$RC_PUBLIC/images" "$RC_PUBLIC/skins/elastic/images"
-rm -f "$RC_PUBLIC/images/pbh-logo.png" "$RC_PUBLIC/images/pbh-logo-mark.png" "$RC_PUBLIC/images/pbh-logo-mark-dark.png" \
+rm -f "$RC_PUBLIC/favicon.ico" \
+      "$RC_PUBLIC/images/pbh-logo.png" "$RC_PUBLIC/images/pbh-logo-mark.png" "$RC_PUBLIC/images/pbh-logo-mark-dark.png" \
       "$RC_PUBLIC/skins/elastic/images/pbh-logo.png" "$RC_PUBLIC/skins/elastic/images/pbh-logo-mark.png" "$RC_PUBLIC/skins/elastic/images/pbh-logo-mark-dark.png" \
+      "$RC_PUBLIC/skins/elastic/images/favicon.ico" \
       "$RC_PUBLIC/skins/elastic/pbh-watermark.html" "$RC_PUBLIC/skins/elastic/watermark.html"
 
+cp -f "$PLUGIN_SRC/assets/favicon.ico" "$RC_PUBLIC/favicon.ico"
 cp -f "$PLUGIN_SRC/assets/logo-pbh.png" "$RC_PUBLIC/images/pbh-logo.png"
 cp -f "$PLUGIN_SRC/assets/logo-pbh-mark.png" "$RC_PUBLIC/images/pbh-logo-mark.png"
 cp -f "$PLUGIN_SRC/assets/logo-pbh-mark-dark.png" "$RC_PUBLIC/images/pbh-logo-mark-dark.png"
 cp -f "$PLUGIN_SRC/assets/logo-pbh.png" "$RC_PUBLIC/skins/elastic/images/pbh-logo.png"
 cp -f "$PLUGIN_SRC/assets/logo-pbh-mark.png" "$RC_PUBLIC/skins/elastic/images/pbh-logo-mark.png"
 cp -f "$PLUGIN_SRC/assets/logo-pbh-mark-dark.png" "$RC_PUBLIC/skins/elastic/images/pbh-logo-mark-dark.png"
+cp -f "$PLUGIN_SRC/assets/favicon.ico" "$RC_PUBLIC/skins/elastic/images/favicon.ico"
 cp -f "$PLUGIN_SRC/watermark.html" "$RC_PUBLIC/skins/elastic/pbh-watermark.html"
 cp -f "$PLUGIN_SRC/watermark.html" "$RC_PUBLIC/skins/elastic/watermark.html"
 
 if [ "$RC_PUBLIC" != "$RC_ROOT" ]; then
   mkdir -p "$RC_ROOT/skins/elastic/images"
   rm -f "$RC_ROOT/skins/elastic/images/pbh-logo.png" "$RC_ROOT/skins/elastic/images/pbh-logo-mark.png" "$RC_ROOT/skins/elastic/images/pbh-logo-mark-dark.png" \
+        "$RC_ROOT/skins/elastic/images/favicon.ico" \
         "$RC_ROOT/skins/elastic/pbh-watermark.html" "$RC_ROOT/skins/elastic/watermark.html"
   cp -f "$PLUGIN_SRC/assets/logo-pbh.png" "$RC_ROOT/skins/elastic/images/pbh-logo.png"
   cp -f "$PLUGIN_SRC/assets/logo-pbh-mark.png" "$RC_ROOT/skins/elastic/images/pbh-logo-mark.png"
   cp -f "$PLUGIN_SRC/assets/logo-pbh-mark-dark.png" "$RC_ROOT/skins/elastic/images/pbh-logo-mark-dark.png"
+  cp -f "$PLUGIN_SRC/assets/favicon.ico" "$RC_ROOT/skins/elastic/images/favicon.ico"
   cp -f "$PLUGIN_SRC/watermark.html" "$RC_ROOT/skins/elastic/pbh-watermark.html"
   cp -f "$PLUGIN_SRC/watermark.html" "$RC_ROOT/skins/elastic/watermark.html"
   chmod 644 "$RC_ROOT/skins/elastic/images/pbh-logo.png" "$RC_ROOT/skins/elastic/images/pbh-logo-mark.png" "$RC_ROOT/skins/elastic/images/pbh-logo-mark-dark.png" \
+            "$RC_ROOT/skins/elastic/images/favicon.ico" \
             "$RC_ROOT/skins/elastic/pbh-watermark.html" "$RC_ROOT/skins/elastic/watermark.html"
 fi
 
@@ -81,8 +88,10 @@ chmod -R a+rX "$RC_ROOT/plugins/pbh_branding"
 if [ -d "$RC_PUBLIC/plugins/pbh_branding" ]; then
   chmod -R a+rX "$RC_PUBLIC/plugins/pbh_branding"
 fi
-chmod 644 "$RC_PUBLIC/images/pbh-logo.png" "$RC_PUBLIC/images/pbh-logo-mark.png" "$RC_PUBLIC/images/pbh-logo-mark-dark.png" \
+chmod 644 "$RC_PUBLIC/favicon.ico" \
+          "$RC_PUBLIC/images/pbh-logo.png" "$RC_PUBLIC/images/pbh-logo-mark.png" "$RC_PUBLIC/images/pbh-logo-mark-dark.png" \
           "$RC_PUBLIC/skins/elastic/images/pbh-logo.png" "$RC_PUBLIC/skins/elastic/images/pbh-logo-mark.png" "$RC_PUBLIC/skins/elastic/images/pbh-logo-mark-dark.png" \
+          "$RC_PUBLIC/skins/elastic/images/favicon.ico" \
           "$RC_PUBLIC/skins/elastic/pbh-watermark.html" "$RC_PUBLIC/skins/elastic/watermark.html"
 
 if id hestiamail >/dev/null 2>&1; then
@@ -90,11 +99,14 @@ if id hestiamail >/dev/null 2>&1; then
   if [ -d "$RC_PUBLIC/plugins/pbh_branding" ] && [ ! -L "$RC_PUBLIC/plugins/pbh_branding" ]; then
     chown -R hestiamail:www-data "$RC_PUBLIC/plugins/pbh_branding"
   fi
-  chown hestiamail:www-data "$RC_PUBLIC/images/pbh-logo.png" "$RC_PUBLIC/images/pbh-logo-mark.png" "$RC_PUBLIC/images/pbh-logo-mark-dark.png" \
+  chown hestiamail:www-data "$RC_PUBLIC/favicon.ico" \
+                            "$RC_PUBLIC/images/pbh-logo.png" "$RC_PUBLIC/images/pbh-logo-mark.png" "$RC_PUBLIC/images/pbh-logo-mark-dark.png" \
                             "$RC_PUBLIC/skins/elastic/images/pbh-logo.png" "$RC_PUBLIC/skins/elastic/images/pbh-logo-mark.png" "$RC_PUBLIC/skins/elastic/images/pbh-logo-mark-dark.png" \
+                            "$RC_PUBLIC/skins/elastic/images/favicon.ico" \
                             "$RC_PUBLIC/skins/elastic/pbh-watermark.html" "$RC_PUBLIC/skins/elastic/watermark.html"
   if [ "$RC_PUBLIC" != "$RC_ROOT" ]; then
     chown hestiamail:www-data "$RC_ROOT/skins/elastic/images/pbh-logo.png" "$RC_ROOT/skins/elastic/images/pbh-logo-mark.png" "$RC_ROOT/skins/elastic/images/pbh-logo-mark-dark.png" \
+                              "$RC_ROOT/skins/elastic/images/favicon.ico" \
                               "$RC_ROOT/skins/elastic/pbh-watermark.html" "$RC_ROOT/skins/elastic/watermark.html"
   fi
 fi

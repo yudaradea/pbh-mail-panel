@@ -3,6 +3,7 @@ import type { OverviewData } from '../types';
 import {
   formatSize,
   calcPercent,
+  formatPercentLabel,
   getStorageBarColor,
   getStorageTextColor,
   formatRelativeTime,
@@ -77,7 +78,7 @@ export function StorageOverview({
             </div>
             {typeof data.vpsQuotaMb === 'number' && (
               <span className={`text-xs font-bold tabular-nums ${getStorageTextColor(vpsUsedPct)}`}>
-                {vpsUsedPct.toFixed(1)}% terpakai
+                {formatPercentLabel(data.vpsUsedMb, data.vpsQuotaMb)} terpakai
               </span>
             )}
           </div>
