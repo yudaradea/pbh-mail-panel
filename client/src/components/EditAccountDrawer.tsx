@@ -251,8 +251,8 @@ export function EditAccountDrawer({
                 <div className="flex items-center gap-2">
                   <input
                     type="number"
-                    min={100}
-                    step={128}
+                    min={1}
+                    step={1}
                     value={quotaMb}
                     onChange={(e) => {
                       const val = Number(e.target.value);
