@@ -16,8 +16,8 @@ if ($content === false) {
 $pattern = "/\n?\/\/ BEGIN PBH BRANDING.*?\/\/ END PBH BRANDING\n?/s";
 $content = preg_replace($pattern, "\n", $content);
 
-// Hapus tag penutup PHP ?> di akhir jika ada
-$content = preg_replace("/\?>\s*$/", "", $content);
+// Hapus tag penutup PHP di akhir file jika ada
+$content = preg_replace("/\\?" . ">\\s*$/", "", $content);
 
 $block = <<<'PHP'
 
