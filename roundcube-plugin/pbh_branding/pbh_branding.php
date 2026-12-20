@@ -66,7 +66,7 @@ class pbh_branding extends rcube_plugin
             $allowed_domains[] = $cfg['domain'];
         }
 
-        $selected_domain = rcube_utils::get_input_value('_pbh_domain', RCUBE_INPUT_POST);
+        $selected_domain = rcube_utils::get_input_value('_pbh_domain', rcube_utils::INPUT_POST);
         $selected_domain = is_string($selected_domain) ? strtolower(trim($selected_domain)) : '';
 
         if (!in_array($selected_domain, $allowed_domains, true)) {

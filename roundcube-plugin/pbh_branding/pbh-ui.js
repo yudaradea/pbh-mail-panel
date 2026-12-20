@@ -28,23 +28,38 @@
   function enhanceLoginPage(cfg) {
     var form = document.getElementById('login-form');
     var userInput = document.getElementById('rcmloginuser');
-    var layoutContent = document.getElementById('layout-content');
-    if (!form || !userInput || !layoutContent) return;
+    if (!form || !userInput) return;
     if (form.dataset.pbhEnhanced === '1') return;
     form.dataset.pbhEnhanced = '1';
 
-    // Pastikan logo penuh PBH terpasang tajam di atas form login (dengan fallback otomatis)
-    var logoEl = document.getElementById('logo');
-    if (logoEl && logoEl.tagName === 'IMG') {
-      logoEl.onerror = function () {
-        if (!logoEl.dataset.pbhFallback) {
-          logoEl.dataset.pbhFallback = '1';
-          logoEl.src = 'images/pbh-logo.png';
-        }
-      };
-      logoEl.src = cfg.logoFull;
-      logoEl.alt = cfg.company;
+    var originalLayout = document.getElementById('layout');
+
+    // Bangun shell + card milik kita sendiri, lalu PINDAHKAN form asli ke dalamnya.
+    // Memindahkan node (bukan cloning) menjaga semua event & token CSRF Roundcube tetap utuh.
+    var shell = document.createElement('div');
+    shell.className = 'pbh-login-shell';
+    var card = document.createElement('div');
+    card.className = 'pbh-login-card';
+    shell.appendChild(card);
+
+    // Pastikan #messagestack (notifikasi error login) tetap terlihat
+    var msgStack = document.getElementById('messagestack');
+    if (msgStack && originalLayout && originalLayout.contains(msgStack)) {
+      document.body.appendChild(msgStack);
     }
+
+    // Logo baru (tidak memakai #logo bawaan agar tidak terkena style Elastic)
+    var logoEl = document.createElement('img');
+    logoEl.className = 'pbh-login-logo';
+    logoEl.alt = cfg.company;
+    logoEl.onerror = function () {
+      if (!logoEl.dataset.pbhFallback) {
+        logoEl.dataset.pbhFallback = '1';
+        logoEl.src = 'images/pbh-logo.png';
+      }
+    };
+    logoEl.src = cfg.logoFull;
+    card.appendChild(logoEl);
 
     // Tambah header brand badge + judul di bawah logo
     var brandHead = document.createElement('div');
@@ -54,11 +69,10 @@
       '<h1 class="pbh-login-subtitle">Selamat Datang</h1>' +
       '<p class="pbh-login-desc">Pilih tipe akun lalu masukkan username email Anda.</p>';
 
-    if (logoEl && logoEl.parentNode) {
-      logoEl.parentNode.insertBefore(brandHead, logoEl.nextSibling);
-    } else {
-      layoutContent.insertBefore(brandHead, form);
-    }
+    card.appendChild(brandHead);
+    card.appendChild(form);
+    document.body.insertBefore(shell, document.body.firstChild);
+    document.body.classList.add('pbh-login-ready');
 
     // Hidden input _pbh_domain (dikirim ke hook authenticate PHP)
     var hiddenDomain = document.createElement('input');
@@ -210,14 +224,13 @@
     }
 
     // Copyright footer di bawah card login
-    var layout = document.getElementById('layout');
-    if (layout && !document.querySelector('.pbh-login-copyright')) {
+    if (!document.querySelector('.pbh-login-copyright')) {
       var footer = document.createElement('div');
       footer.className = 'pbh-login-copyright';
       footer.innerHTML =
         '© ' + cfg.year + ' <strong>' + cfg.company + '</strong>. All rights reserved.<br>' +
         '<span>Internal &amp; Partner Webmail Portal</span>';
-      layout.appendChild(footer);
+      shell.appendChild(footer);
     }
   }
 
