@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title></title>
+<style>
+  html, body { height: 100%; margin: 0; }
+  body {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: #FFFFFF;
+    font-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+    color: #94A3B8;
+    padding: 1.5rem;
+    box-sizing: border-box;
+    text-align: center;
+  }
+  img {
+    width: 65%;
+    max-width: 340px;
+    min-width: 160px;
+    height: auto;
+    opacity: 0.28;
+    user-select: none;
+    pointer-events: none;
+  }
+  p {
+    margin: 1rem 0 0;
+    font-size: 0.82rem;
+    color: #94A3B8;
+  }
+  html.dark-mode body {
+    background: #1C1F26;
+    color: #64748B;
+  }
+  html.dark-mode img {
+    opacity: 0.22;
+    filter: brightness(0) invert(1);
+  }
+  @media (prefers-color-scheme: dark) {
+    html:not(.light-mode) body {
+      background: transparent;
+    }
+  }
+</style>
+</head>
+<body>
+  <img src="images/pbh-logo.png" alt="PT Purna Baja Harsco">
+  <p>Pilih email untuk membaca isinya</p>
+</body>
+</html>

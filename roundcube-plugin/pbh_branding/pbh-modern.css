@@ -323,12 +323,48 @@ body.task-login.pbh-login-ready > #layout {
   color: #94A3B8;
 }
 
+.pbh-pwd-wrapper {
+  position: relative;
+  width: 100%;
+}
+
+.pbh-pwd-toggle {
+  position: absolute;
+  right: 4px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 40px;
+  height: 36px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: #94A3B8;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 0;
+  transition: color 0.16s ease, background-color 0.16s ease;
+}
+
+.pbh-pwd-toggle:hover,
+.pbh-pwd-toggle:focus-visible {
+  color: var(--pbh-brand);
+  background: var(--pbh-brand-soft);
+  outline: none;
+}
+
+.pbh-pwd-toggle svg {
+  width: 18px;
+  height: 18px;
+}
+
 .pbh-login-card #login-form input#rcmloginpwd {
   display: block !important;
   width: 100% !important;
   height: 44px !important;
   margin: 0 !important;
-  padding: 0 0.9rem !important;
+  padding: 0 2.75rem 0 0.9rem !important;
   border: 1px solid #D8DDE6 !important;
   border-radius: 12px !important;
   box-shadow: none !important;
@@ -451,12 +487,26 @@ body:not(.task-login) #layout-menu .popover-header {
   background: #1B1919 !important;
 }
 
+body:not(.task-login) #layout-menu a.logo {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 10px 0 !important;
+}
+
 body:not(.task-login) #layout-menu a.logo img,
 body:not(.task-login) #layout-menu #logo {
-  max-height: 36px !important;
-  max-width: 36px !important;
-  width: auto !important;
-  height: auto !important;
+  display: block !important;
+  width: 42px !important;
+  height: 42px !important;
+  max-width: 42px !important;
+  max-height: 42px !important;
+  margin: 0 auto !important;
+  padding: 5px !important;
+  background: #FFFFFF !important;
+  border-radius: 10px !important;
+  box-sizing: border-box !important;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25) !important;
   object-fit: contain !important;
 }
 
@@ -506,19 +556,16 @@ body:not(.task-login) .quota-widget .bar {
   background-color: var(--pbh-lime) !important;
 }
 
-.pbh-app-brand-strip {
-  display: flex;
-  align-items: center;
-  padding: 0.6rem 0.9rem;
-  background: #FFFFFF;
-  border-bottom: 1px solid var(--pbh-line);
-}
-
-.pbh-app-brand-strip img {
-  height: 22px;
-  width: auto;
-  max-width: 155px;
-  object-fit: contain;
+/* Hilangkan teks "Purna Baja Harsco Webmail" di bawah tombol login */
+body.task-login #login-footer,
+body.task-login .login-footer,
+body.task-login #bottomline,
+.pbh-login-card #login-footer,
+.pbh-login-card .login-footer,
+.pbh-login-card #login-form .formbuttons ~ div,
+.pbh-login-card #login-form .formbuttons ~ p,
+.pbh-login-card #login-form [role="contentinfo"] {
+  display: none !important;
 }
 
 .pbh-app-copyright {
@@ -533,7 +580,6 @@ body:not(.task-login) .quota-widget .bar {
   text-overflow: ellipsis;
 }
 
-html.dark-mode .pbh-app-brand-strip,
 html.dark-mode .pbh-app-copyright {
   background: #1C1F26 !important;
   border-color: #2E3440 !important;
@@ -541,7 +587,5 @@ html.dark-mode .pbh-app-copyright {
 }
 
 @media (max-width: 768px) {
-  .pbh-app-brand-strip { padding: 0.5rem 0.75rem; }
-  .pbh-app-brand-strip img { height: 20px; }
   .pbh-app-copyright { font-size: 0.65rem; }
 }

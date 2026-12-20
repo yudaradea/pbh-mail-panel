@@ -48,18 +48,21 @@ if [ "$RC_PUBLIC" != "$RC_ROOT" ]; then
   fi
 fi
 
-# Salin juga logo ke folder images publik untuk $config['skin_logo']
+# Salin juga logo & watermark ke folder skins/elastic agar tampil di kanan (preview pane)
 mkdir -p "$RC_PUBLIC/images" "$RC_PUBLIC/skins/elastic/images"
 cp -f "$PLUGIN_SRC/assets/logo-pbh.png" "$RC_PUBLIC/images/pbh-logo.png"
 cp -f "$PLUGIN_SRC/assets/logo-pbh-mark.png" "$RC_PUBLIC/images/pbh-logo-mark.png"
 cp -f "$PLUGIN_SRC/assets/logo-pbh.png" "$RC_PUBLIC/skins/elastic/images/pbh-logo.png"
 cp -f "$PLUGIN_SRC/assets/logo-pbh-mark.png" "$RC_PUBLIC/skins/elastic/images/pbh-logo-mark.png"
+cp -f "$PLUGIN_SRC/watermark.html" "$RC_PUBLIC/skins/elastic/watermark.html"
 
 if [ "$RC_PUBLIC" != "$RC_ROOT" ]; then
   mkdir -p "$RC_ROOT/skins/elastic/images"
   cp -f "$PLUGIN_SRC/assets/logo-pbh.png" "$RC_ROOT/skins/elastic/images/pbh-logo.png"
   cp -f "$PLUGIN_SRC/assets/logo-pbh-mark.png" "$RC_ROOT/skins/elastic/images/pbh-logo-mark.png"
-  chmod 644 "$RC_ROOT/skins/elastic/images/pbh-logo.png" "$RC_ROOT/skins/elastic/images/pbh-logo-mark.png"
+  cp -f "$PLUGIN_SRC/watermark.html" "$RC_ROOT/skins/elastic/watermark.html"
+  chmod 644 "$RC_ROOT/skins/elastic/images/pbh-logo.png" "$RC_ROOT/skins/elastic/images/pbh-logo-mark.png" \
+            "$RC_ROOT/skins/elastic/watermark.html"
 fi
 
 chmod -R a+rX "$RC_ROOT/plugins/pbh_branding"
@@ -67,7 +70,8 @@ if [ -d "$RC_PUBLIC/plugins/pbh_branding" ]; then
   chmod -R a+rX "$RC_PUBLIC/plugins/pbh_branding"
 fi
 chmod 644 "$RC_PUBLIC/images/pbh-logo.png" "$RC_PUBLIC/images/pbh-logo-mark.png" \
-          "$RC_PUBLIC/skins/elastic/images/pbh-logo.png" "$RC_PUBLIC/skins/elastic/images/pbh-logo-mark.png"
+          "$RC_PUBLIC/skins/elastic/images/pbh-logo.png" "$RC_PUBLIC/skins/elastic/images/pbh-logo-mark.png" \
+          "$RC_PUBLIC/skins/elastic/watermark.html"
 
 if id hestiamail >/dev/null 2>&1; then
   chown -R hestiamail:www-data "$RC_ROOT/plugins/pbh_branding"
@@ -75,9 +79,11 @@ if id hestiamail >/dev/null 2>&1; then
     chown -R hestiamail:www-data "$RC_PUBLIC/plugins/pbh_branding"
   fi
   chown hestiamail:www-data "$RC_PUBLIC/images/pbh-logo.png" "$RC_PUBLIC/images/pbh-logo-mark.png" \
-                            "$RC_PUBLIC/skins/elastic/images/pbh-logo.png" "$RC_PUBLIC/skins/elastic/images/pbh-logo-mark.png"
+                            "$RC_PUBLIC/skins/elastic/images/pbh-logo.png" "$RC_PUBLIC/skins/elastic/images/pbh-logo-mark.png" \
+                            "$RC_PUBLIC/skins/elastic/watermark.html"
   if [ "$RC_PUBLIC" != "$RC_ROOT" ]; then
-    chown hestiamail:www-data "$RC_ROOT/skins/elastic/images/pbh-logo.png" "$RC_ROOT/skins/elastic/images/pbh-logo-mark.png"
+    chown hestiamail:www-data "$RC_ROOT/skins/elastic/images/pbh-logo.png" "$RC_ROOT/skins/elastic/images/pbh-logo-mark.png" \
+                              "$RC_ROOT/skins/elastic/watermark.html"
   fi
 fi
 

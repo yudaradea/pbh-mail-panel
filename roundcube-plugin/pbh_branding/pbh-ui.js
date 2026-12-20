@@ -71,6 +71,22 @@
 
     card.appendChild(brandHead);
     card.appendChild(form);
+    // Hapus teks footer bawaan ("Purna Baja Harsco Webmail") di bawah tombol login
+    Array.prototype.forEach.call(
+      document.querySelectorAll('#login-footer, .login-footer, #bottomline, #login-form [role="contentinfo"]'),
+      function (el) { el.parentNode && el.parentNode.removeChild(el); }
+    );
+    var formBtns = form.querySelector('p.formbuttons');
+    if (formBtns) {
+      var sibling = formBtns.nextElementSibling;
+      while (sibling) {
+        var next = sibling.nextElementSibling;
+        if (sibling.tagName !== 'INPUT') {
+          sibling.parentNode && sibling.parentNode.removeChild(sibling);
+        }
+        sibling = next;
+      }
+    }
     document.body.insertBefore(shell, document.body.firstChild);
     document.body.classList.add('pbh-login-ready');
 
@@ -113,6 +129,40 @@
     var pwdInput = document.getElementById('rcmloginpwd');
     if (pwdInput) {
       pwdInput.setAttribute('placeholder', 'Masukkan password Anda');
+
+      // Bungkus input password dengan wrapper + tombol mata lihat/sembunyikan password
+      if (!pwdInput.parentNode.classList.contains('pbh-pwd-wrapper')) {
+        var pwdWrap = document.createElement('div');
+        pwdWrap.className = 'pbh-pwd-wrapper';
+        pwdInput.parentNode.insertBefore(pwdWrap, pwdInput);
+        pwdWrap.appendChild(pwdInput);
+
+        var eyeOpenSvg =
+          '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>';
+        var eyeOffSvg =
+          '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/><path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/><path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61"/><line x1="2" x2="22" y1="2" y2="22"/></svg>';
+
+        var toggleBtn = document.createElement('button');
+        toggleBtn.type = 'button';
+        toggleBtn.className = 'pbh-pwd-toggle';
+        toggleBtn.setAttribute('aria-label', 'Tampilkan password');
+        toggleBtn.setAttribute('aria-pressed', 'false');
+        toggleBtn.setAttribute('title', 'Tampilkan password');
+        toggleBtn.innerHTML = eyeOpenSvg;
+
+        toggleBtn.addEventListener('click', function () {
+          var isHidden = pwdInput.type === 'password';
+          pwdInput.type = isHidden ? 'text' : 'password';
+          toggleBtn.innerHTML = isHidden ? eyeOffSvg : eyeOpenSvg;
+          var label = isHidden ? 'Sembunyikan password' : 'Tampilkan password';
+          toggleBtn.setAttribute('aria-label', label);
+          toggleBtn.setAttribute('aria-pressed', isHidden ? 'true' : 'false');
+          toggleBtn.setAttribute('title', label);
+          pwdInput.focus();
+        });
+
+        pwdWrap.appendChild(toggleBtn);
+      }
     }
 
     var roleButtons = {};
@@ -248,25 +298,8 @@
       menuLogo.alt = cfg.company;
     }
 
-    // Tambahkan strip brand kecil di atas sidebar folder (jika belum ada)
+    // Tambahkan copyright kecil di bagian bawah sidebar (tanpa strip logo tambahan agar header sejajar)
     var sidebar = document.getElementById('layout-sidebar');
-    if (sidebar && !sidebar.querySelector('.pbh-app-brand-strip')) {
-      var strip = document.createElement('div');
-      strip.className = 'pbh-app-brand-strip';
-      var stripImg = document.createElement('img');
-      stripImg.src = cfg.logoFull;
-      stripImg.alt = cfg.company;
-      stripImg.onerror = function () {
-        if (!stripImg.dataset.pbhFallback) {
-          stripImg.dataset.pbhFallback = '1';
-          stripImg.src = 'images/pbh-logo.png';
-        }
-      };
-      strip.appendChild(stripImg);
-      sidebar.insertBefore(strip, sidebar.firstChild);
-    }
-
-    // Tambahkan copyright kecil di bagian bawah sidebar
     if (sidebar && !sidebar.querySelector('.pbh-app-copyright')) {
       var copyright = document.createElement('div');
       copyright.className = 'pbh-app-copyright';
