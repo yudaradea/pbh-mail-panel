@@ -1,0 +1,17 @@
+{
+  "name": "pbh-mail-panel",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Purna Baja Harsco Mail Console — Minimalist email management dashboard powered by HestiaCP",
+  "scripts": {
+    "install:all": "npm install && npm --prefix server install && npm --prefix client install",
+    "dev": "concurrently -n \"API,WEB\" -c \"#E83E1C,#8AC53F\" \"npm --prefix server run dev\" \"npm --prefix client run dev\"",
+    "dev:server": "npm --prefix server run dev",
+    "dev:client": "npm --prefix client run dev",
+    "build": "npm --prefix client run build",
+    "start": "node server/index.js"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2"
+  }
+}
