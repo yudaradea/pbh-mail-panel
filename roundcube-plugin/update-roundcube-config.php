@@ -24,11 +24,12 @@ $block = <<<'PHP'
 // BEGIN PBH BRANDING
 $config['product_name'] = 'Purna Baja Harsco Webmail';
 $config['skin'] = 'elastic';
+$config['blankpage_url'] = 'skins/elastic/pbh-watermark.html?v=1.0.2';
 $config['skin_logo'] = array(
     'elastic:login'        => 'skins/elastic/images/pbh-logo.png',
     'elastic:login[small]' => 'skins/elastic/images/pbh-logo.png',
-    'elastic:*[small]'     => 'skins/elastic/images/pbh-logo-mark.png',
-    'elastic:*'            => 'skins/elastic/images/pbh-logo-mark.png',
+    'elastic:*[small]'     => 'skins/elastic/images/pbh-logo-mark-dark.png',
+    'elastic:*'            => 'skins/elastic/images/pbh-logo-mark-dark.png',
     'login'                => 'skins/elastic/images/pbh-logo.png',
 );
 if (!isset($config['plugins']) || !is_array($config['plugins'])) {

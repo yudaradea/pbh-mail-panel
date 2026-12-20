@@ -483,30 +483,33 @@ body:not(.task-login) #layout-menu {
   background: #1B1919 !important;
 }
 
-body:not(.task-login) #layout-menu .popover-header {
+body:not(.task-login) #layout-menu .popover-header,
+body:not(.task-login) #layout-menu > .popover-header {
   background: #1B1919 !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06) !important;
 }
 
 body:not(.task-login) #layout-menu a.logo {
   display: flex !important;
   align-items: center !important;
   justify-content: center !important;
-  padding: 10px 0 !important;
+  padding: 0 !important;
+  background: transparent !important;
 }
 
 body:not(.task-login) #layout-menu a.logo img,
 body:not(.task-login) #layout-menu #logo {
   display: block !important;
-  width: 42px !important;
-  height: 42px !important;
-  max-width: 42px !important;
-  max-height: 42px !important;
-  margin: 0 auto !important;
-  padding: 5px !important;
-  background: #FFFFFF !important;
-  border-radius: 10px !important;
-  box-sizing: border-box !important;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25) !important;
+  width: 32px !important;
+  height: 32px !important;
+  max-width: 32px !important;
+  max-height: 32px !important;
+  margin: 13px auto !important;
+  padding: 0 !important;
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
   object-fit: contain !important;
 }
 

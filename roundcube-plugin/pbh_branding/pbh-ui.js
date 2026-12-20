@@ -12,8 +12,9 @@
     return {
       company: env.company || 'PT Purna Baja Harsco',
       year: env.year || String(new Date().getFullYear()),
-      logoFull: env.logoFull || 'skins/elastic/images/pbh-logo.png',
-      logoMark: env.logoMark || 'skins/elastic/images/pbh-logo-mark.png',
+      logoFull: env.logoFull || 'skins/elastic/images/pbh-logo.png?v=1.0.2',
+      logoMark: env.logoMark || 'skins/elastic/images/pbh-logo-mark-dark.png?v=1.0.2',
+      watermarkUrl: env.watermarkUrl || 'skins/elastic/pbh-watermark.html?v=1.0.2',
       domains: domains,
     };
   }
@@ -285,13 +286,39 @@
   }
 
   function enhanceAppUI(cfg) {
-    // Ganti logo kecil di menu kiri Roundcube dengan emblem PBH (dengan fallback otomatis)
+    // Arahkan blankpage env & iframe watermark kanan ke halaman watermark PBH (bebas cache & symlink)
+    if (window.rcmail && window.rcmail.env) {
+      window.rcmail.env.blankpage = cfg.watermarkUrl;
+    }
+
+    var previewFrame =
+      document.getElementById('messagecontframe') ||
+      document.querySelector('iframe[name="messagecontframe"]');
+    if (previewFrame) {
+      var rawSrc = previewFrame.getAttribute('src') || '';
+      var liveHref = '';
+      try {
+        liveHref =
+          (previewFrame.contentWindow && previewFrame.contentWindow.location.href) || '';
+      } catch (e) {
+        liveHref = '';
+      }
+      var checkTarget = rawSrc + ' ' + liveHref;
+      if (
+        checkTarget.indexOf('watermark.html') !== -1 &&
+        checkTarget.indexOf('pbh-watermark.html') === -1
+      ) {
+        previewFrame.setAttribute('src', cfg.watermarkUrl);
+      }
+    }
+
+    // Ganti logo kecil di menu kiri Roundcube dengan emblem transparan PBH (versi gelap)
     var menuLogo = document.querySelector('#layout-menu #logo, #layout-menu a.logo img');
     if (menuLogo && menuLogo.tagName === 'IMG') {
       menuLogo.onerror = function () {
         if (!menuLogo.dataset.pbhFallback) {
           menuLogo.dataset.pbhFallback = '1';
-          menuLogo.src = 'images/pbh-logo-mark.png';
+          menuLogo.src = 'images/pbh-logo-mark-dark.png';
         }
       };
       menuLogo.src = cfg.logoMark;
