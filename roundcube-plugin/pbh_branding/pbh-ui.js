@@ -2,20 +2,33 @@
   'use strict';
 
   function getConfig() {
-    var env = (window.rcmail && window.rcmail.env && window.rcmail.env.pbh_config) || {};
-    var domains = Array.isArray(env.domains) && env.domains.length > 0
-      ? env.domains
-      : [
-          { role: 'pegawai', label: 'Pegawai', domain: 'purnabajaharsco.co.id' },
-          { role: 'mitra', label: 'Mitra', domain: 'mitra.purnabajaharsco.co.id' },
-        ];
+    var env =
+      (window.rcmail && window.rcmail.env && window.rcmail.env.pbh_config) ||
+      {};
+    var domains =
+      Array.isArray(env.domains) && env.domains.length > 0
+        ? env.domains
+        : [
+            {
+              role: 'pegawai',
+              label: 'Pegawai',
+              domain: 'purnabajaharsco.co.id',
+            },
+            {
+              role: 'mitra',
+              label: 'Mitra',
+              domain: 'mitra.purnabajaharsco.co.id',
+            },
+          ];
     return {
       company: env.company || 'PT Purna Baja Harsco',
       year: env.year || String(new Date().getFullYear()),
       logoFull: env.logoFull || 'skins/elastic/images/pbh-logo.png?v=1.0.3',
-      logoMark: env.logoMark || 'skins/elastic/images/pbh-logo-mark-dark.png?v=1.0.3',
+      logoMark:
+        env.logoMark || 'skins/elastic/images/pbh-logo-mark-dark.png?v=1.0.3',
       faviconUrl: env.faviconUrl || 'skins/elastic/images/favicon.ico?v=1.0.3',
-      watermarkUrl: env.watermarkUrl || 'skins/elastic/pbh-watermark.html?v=1.0.3',
+      watermarkUrl:
+        env.watermarkUrl || 'skins/elastic/pbh-watermark.html?v=1.0.3',
       domains: domains,
     };
   }
@@ -67,7 +80,6 @@
     var brandHead = document.createElement('div');
     brandHead.className = 'pbh-login-brand-head';
     brandHead.innerHTML =
-      '<div class="pbh-login-badge"><span class="pbh-login-badge-dot"></span><span>Webmail Perusahaan</span></div>' +
       '<h1 class="pbh-login-subtitle">Selamat Datang</h1>' +
       '<p class="pbh-login-desc">Pilih tipe akun lalu masukkan username email Anda.</p>';
 
@@ -75,8 +87,12 @@
     card.appendChild(form);
     // Hapus teks footer bawaan ("Purna Baja Harsco Webmail") di bawah tombol login
     Array.prototype.forEach.call(
-      document.querySelectorAll('#login-footer, .login-footer, #bottomline, #login-form [role="contentinfo"]'),
-      function (el) { el.parentNode && el.parentNode.removeChild(el); }
+      document.querySelectorAll(
+        '#login-footer, .login-footer, #bottomline, #login-form [role="contentinfo"]',
+      ),
+      function (el) {
+        el.parentNode && el.parentNode.removeChild(el);
+      },
     );
     var formBtns = form.querySelector('p.formbuttons');
     if (formBtns) {
@@ -186,7 +202,7 @@
 
       userInput.setAttribute(
         'placeholder',
-        isMitra ? 'contoh: nama.mitra' : 'contoh: nama.pegawai'
+        isMitra ? 'contoh: nama.mitra' : 'contoh: nama.pegawai',
       );
 
       Object.keys(roleButtons).forEach(function (k) {
@@ -280,7 +296,11 @@
       var footer = document.createElement('div');
       footer.className = 'pbh-login-copyright';
       footer.innerHTML =
-        '© ' + cfg.year + ' <strong>' + cfg.company + '</strong>. All rights reserved.<br>' +
+        '© ' +
+        cfg.year +
+        ' <strong>' +
+        cfg.company +
+        '</strong>. All rights reserved.<br>' +
         '<span>Internal &amp; Partner Webmail Portal</span>';
       shell.appendChild(footer);
     }
@@ -300,7 +320,9 @@
       var liveHref = '';
       try {
         liveHref =
-          (previewFrame.contentWindow && previewFrame.contentWindow.location.href) || '';
+          (previewFrame.contentWindow &&
+            previewFrame.contentWindow.location.href) ||
+          '';
       } catch (e) {
         liveHref = '';
       }
@@ -314,7 +336,9 @@
     }
 
     // Ganti logo kecil di menu kiri Roundcube dengan emblem transparan PBH (versi gelap)
-    var menuLogo = document.querySelector('#layout-menu #logo, #layout-menu a.logo img');
+    var menuLogo = document.querySelector(
+      '#layout-menu #logo, #layout-menu a.logo img',
+    );
     if (menuLogo && menuLogo.tagName === 'IMG') {
       menuLogo.onerror = function () {
         if (!menuLogo.dataset.pbhFallback) {
