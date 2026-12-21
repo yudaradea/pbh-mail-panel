@@ -84,7 +84,7 @@ body.task-login.pbh-login-ready > #layout {
   background: #FFFFFF;
   border: 1px solid var(--pbh-line);
   border-radius: 22px;
-  box-shadow: 0 20px 55px rgba(30, 28, 28, 0.08), 0 2px 6px rgba(30, 28, 28, 0.03);
+  box-shadow: 0 24px 64px rgba(30, 28, 28, 0.10), 0 3px 10px rgba(30, 28, 28, 0.035);
   padding: 2rem 2rem 1.75rem;
   box-sizing: border-box;
 }
@@ -128,12 +128,13 @@ body.task-login.pbh-login-ready > #layout {
 }
 
 .pbh-login-subtitle {
-  margin: 0.8rem 0 0;
+  margin: 1.5rem 0 0;
   font-family: "Plus Jakarta Sans", "Inter", sans-serif;
-  font-size: 1.15rem;
+  font-size: 1.25rem;
   font-weight: 700;
   color: var(--pbh-ink);
   letter-spacing: -0.02em;
+  line-height: 1.35;
 }
 
 .pbh-login-desc {
@@ -241,6 +242,10 @@ body.task-login.pbh-login-ready > #layout {
 }
 
 .pbh-role-btn:hover { color: var(--pbh-ink); }
+.pbh-role-btn:focus-visible {
+  outline: 2px solid var(--pbh-brand);
+  outline-offset: 2px;
+}
 .pbh-role-btn svg { width: 15px; height: 15px; opacity: 0.75; }
 .pbh-role-btn.is-active svg { opacity: 1; }
 
@@ -400,11 +405,18 @@ body.task-login.pbh-login-ready > #layout {
   text-transform: none !important;
   box-shadow: 0 8px 20px rgba(232, 62, 28, 0.22) !important;
   cursor: pointer !important;
-  transition: background-color 0.16s ease, box-shadow 0.16s ease !important;
+  transition: background-color 0.16s ease, box-shadow 0.16s ease, transform 0.16s ease !important;
 }
 
 .pbh-login-card #rcmloginsubmit:hover {
   background: var(--pbh-brand-hover) !important;
+  box-shadow: 0 10px 24px rgba(232, 62, 28, 0.27) !important;
+  transform: translateY(-1px);
+}
+
+.pbh-login-card #rcmloginsubmit:focus-visible {
+  outline: 3px solid rgba(232, 62, 28, 0.28) !important;
+  outline-offset: 3px;
 }
 
 .pbh-login-copyright {
@@ -455,7 +467,7 @@ body.task-login #messagestack > div {
     max-height: 46px !important;
   }
 
-  .pbh-login-subtitle { font-size: 1.05rem; }
+  .pbh-login-subtitle { margin-top: 1.25rem; font-size: 1.1rem; }
   .pbh-login-desc { font-size: 0.78rem; }
 
   .pbh-role-btn { min-height: 44px; font-size: 0.8rem; }
