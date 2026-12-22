@@ -39,7 +39,9 @@ export function Sidebar({
   ];
 
   const domainList: DomainConfig[] =
-    domains.length > 0 ? domains : [{ domain, label: 'Pegawai', role: 'pegawai', configured: true }];
+    domains.length > 0
+      ? domains
+      : [{ domain, label: 'Pegawai', role: 'pegawai', configured: true }];
 
   const content = (
     <div className="flex flex-col h-full bg-white border-r border-[#E7E9EE]">
@@ -99,8 +101,14 @@ export function Sidebar({
               const isMitra = d.role === 'mitra';
               const unconfigured = d.configured === false;
               return (
-                <div key={d.domain} className="flex items-center justify-between gap-1.5">
-                  <p className="text-[11px] font-semibold text-[#1E1C1C] truncate" title={d.domain}>
+                <div
+                  key={d.domain}
+                  className="flex items-center justify-between gap-1.5"
+                >
+                  <p
+                    className="text-[11px] font-semibold text-[#1E1C1C] truncate"
+                    title={d.domain}
+                  >
                     {d.domain}
                   </p>
                   <span
@@ -108,10 +116,14 @@ export function Sidebar({
                       unconfigured
                         ? 'bg-amber-100 text-amber-700'
                         : isMitra
-                        ? 'bg-sky-50 text-sky-700 border border-sky-200'
-                        : 'bg-[#FEF2EF] text-[#E83E1C] border border-[#FAD4CC]'
+                          ? 'bg-sky-50 text-sky-700 border border-sky-200'
+                          : 'bg-[#FEF2EF] text-[#E83E1C] border border-[#FAD4CC]'
                     }`}
-                    title={unconfigured ? 'Belum ditambahkan di Mail Domain HestiaCP' : d.label}
+                    title={
+                      unconfigured
+                        ? 'Belum ditambahkan di Mail Domain HestiaCP'
+                        : d.label
+                    }
                   >
                     {unconfigured ? 'Setup' : d.label}
                   </span>
@@ -177,7 +189,7 @@ export function Sidebar({
           >
             <span className="flex items-center gap-2.5">
               <ExternalLink className="w-4 h-4 text-slate-400 group-hover:text-[#5A8D1E]" />
-              Webmail Roundcube
+              Webmail
             </span>
           </a>
         </div>
@@ -191,8 +203,12 @@ export function Sidebar({
               {adminUsername.slice(0, 2).toUpperCase()}
             </div>
             <div className="min-w-0">
-              <p className="text-xs font-semibold text-[#1E1C1C] truncate">{adminUsername}</p>
-              <p className="text-[11px] text-slate-400 truncate">Administrator</p>
+              <p className="text-xs font-semibold text-[#1E1C1C] truncate">
+                {adminUsername}
+              </p>
+              <p className="text-[11px] text-slate-400 truncate">
+                Administrator
+              </p>
             </div>
           </div>
           <button

@@ -91,7 +91,7 @@ export function ConnectionSettings({
           </div>
           <div>
             <h2 className="text-base font-bold text-[#1E1C1C]">
-              Webmail Browser (Roundcube)
+              Webmail Browser
             </h2>
             <p className="text-sm text-slate-500 mt-0.5">
               1 pintu login untuk Pegawai &amp; Mitra — cukup ketik{' '}
