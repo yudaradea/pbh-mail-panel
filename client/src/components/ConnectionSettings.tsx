@@ -31,7 +31,9 @@ function SettingRow({ label, value, onCopy }: SettingRowProps) {
     <div className="flex items-center justify-between gap-3 py-2.5 border-b border-[#F1F3F6] last:border-b-0">
       <span className="text-xs text-slate-500 shrink-0">{label}</span>
       <div className="flex items-center gap-2 min-w-0">
-        <code className="text-xs font-semibold text-[#1E1C1C] font-mono truncate">{value}</code>
+        <code className="text-xs font-semibold text-[#1E1C1C] font-mono truncate">
+          {value}
+        </code>
         <button
           type="button"
           onClick={() => onCopy(value, label)}
@@ -52,7 +54,8 @@ export function ConnectionSettings({
   webmailUrl,
   onCopy,
 }: ConnectionSettingsProps) {
-  const mitraDomain = domains.find((d) => d.role === 'mitra')?.domain || `mitra.${domain}`;
+  const mitraDomain =
+    domains.find((d) => d.role === 'mitra')?.domain || `mitra.${domain}`;
   const profiles = [
     {
       role: 'pegawai' as const,
@@ -72,8 +75,11 @@ export function ConnectionSettings({
     },
   ];
 
-  const [selectedRole, setSelectedRole] = useState<'pegawai' | 'mitra'>('pegawai');
-  const activeProfile = profiles.find((p) => p.role === selectedRole) || profiles[0];
+  const [selectedRole, setSelectedRole] = useState<'pegawai' | 'mitra'>(
+    'pegawai',
+  );
+  const activeProfile =
+    profiles.find((p) => p.role === selectedRole) || profiles[0];
   const isMitra = activeProfile.role === 'mitra';
 
   return (
@@ -85,9 +91,12 @@ export function ConnectionSettings({
             <Mail className="w-6 h-6 text-[#E83E1C]" />
           </div>
           <div>
-            <h2 className="text-base font-bold text-[#1E1C1C]">Webmail Browser (Roundcube)</h2>
+            <h2 className="text-base font-bold text-[#1E1C1C]">
+              Webmail Browser (Roundcube)
+            </h2>
             <p className="text-sm text-slate-500 mt-0.5">
-              1 pintu login untuk Pegawai &amp; Mitra — cukup ketik <strong>username saja</strong> (tanpa{' '}
+              1 pintu login untuk Pegawai &amp; Mitra — cukup ketik{' '}
+              <strong>username saja</strong> (tanpa{' '}
               <code className="font-mono">@domain</code>) di{' '}
               <span className="font-semibold text-[#1E1C1C]">
                 {webmailUrl.replace(/^https?:\/\//, '')}
@@ -113,7 +122,8 @@ export function ConnectionSettings({
             Pilih Panduan Kategori Akun
           </h3>
           <span className="text-xs text-slate-500">
-            Klik salah satu kartu untuk melihat pengaturan IMAP, SMTP &amp; POP3 masing-masing
+            Klik salah satu kartu untuk melihat pengaturan IMAP, SMTP &amp; POP3
+            masing-masing
           </span>
         </div>
 
@@ -143,8 +153,8 @@ export function ConnectionSettings({
                           ? 'bg-sky-600 text-white'
                           : 'bg-sky-50 text-sky-700'
                         : active
-                        ? 'bg-[#E83E1C] text-white'
-                        : 'bg-[#FEF2EF] text-[#E83E1C]'
+                          ? 'bg-[#E83E1C] text-white'
+                          : 'bg-[#FEF2EF] text-[#E83E1C]'
                     }`}
                   >
                     <Icon className="w-5 h-5" />
@@ -205,7 +215,7 @@ export function ConnectionSettings({
       </section>
 
       {/* DNS / SSL reminder specifically when Mitra guide is selected */}
-      {isMitra && (
+      {/* {isMitra && (
         <div className="flex items-start gap-2.5 px-4 py-3 rounded-xl bg-sky-50 border border-sky-200 text-xs text-sky-900">
           <Info className="w-4 h-4 text-sky-600 shrink-0 mt-0.5" />
           <div className="leading-relaxed">
@@ -218,7 +228,7 @@ export function ConnectionSettings({
             koneksi SSL/TLS Thunderbird &amp; HP berjalan mulus tanpa peringatan sertifikat.
           </div>
         </div>
-      )}
+      )} */}
 
       {/* IMAP / SMTP / POP3 cards for selected profile */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
@@ -236,10 +246,18 @@ export function ConnectionSettings({
             Email tersinkronisasi penuh antara webmail, laptop, dan HP.
           </p>
           <div>
-            <SettingRow label="Server" value={activeProfile.host} onCopy={onCopy} />
+            <SettingRow
+              label="Server"
+              value={activeProfile.host}
+              onCopy={onCopy}
+            />
             <SettingRow label="Port SSL/TLS" value="993" onCopy={onCopy} />
             <SettingRow label="Port STARTTLS" value="143" onCopy={onCopy} />
-            <SettingRow label="Username" value={activeProfile.exampleUser} onCopy={onCopy} />
+            <SettingRow
+              label="Username"
+              value={activeProfile.exampleUser}
+              onCopy={onCopy}
+            />
           </div>
         </div>
 
@@ -257,10 +275,18 @@ export function ConnectionSettings({
             Konfigurasi server keluar untuk mengirim email dari aplikasi.
           </p>
           <div>
-            <SettingRow label="Server" value={activeProfile.host} onCopy={onCopy} />
+            <SettingRow
+              label="Server"
+              value={activeProfile.host}
+              onCopy={onCopy}
+            />
             <SettingRow label="Port SSL/TLS" value="465" onCopy={onCopy} />
             <SettingRow label="Port STARTTLS" value="587" onCopy={onCopy} />
-            <SettingRow label="Autentikasi" value="Normal password" onCopy={onCopy} />
+            <SettingRow
+              label="Autentikasi"
+              value="Normal password"
+              onCopy={onCopy}
+            />
           </div>
         </div>
 
@@ -275,13 +301,22 @@ export function ConnectionSettings({
             </span>
           </div>
           <p className="text-xs text-slate-500 mb-3">
-            Gunakan hanya jika ingin mengunduh salinan email ke 1 perangkat saja.
+            Gunakan hanya jika ingin mengunduh salinan email ke 1 perangkat
+            saja.
           </p>
           <div>
-            <SettingRow label="Server" value={activeProfile.host} onCopy={onCopy} />
+            <SettingRow
+              label="Server"
+              value={activeProfile.host}
+              onCopy={onCopy}
+            />
             <SettingRow label="Port SSL/TLS" value="995" onCopy={onCopy} />
             <SettingRow label="Port Non-SSL" value="110" onCopy={onCopy} />
-            <SettingRow label="Username" value={activeProfile.exampleUser} onCopy={onCopy} />
+            <SettingRow
+              label="Username"
+              value={activeProfile.exampleUser}
+              onCopy={onCopy}
+            />
           </div>
         </div>
       </div>
@@ -296,19 +331,26 @@ export function ConnectionSettings({
             </h3>
           </div>
           <ol className="text-xs text-slate-600 space-y-2 list-decimal list-inside leading-relaxed">
-            <li>Pilih <strong>Tambah Akun → Lainnya / IMAP</strong>.</li>
+            <li>
+              Pilih <strong>Tambah Akun → Lainnya / IMAP</strong>.
+            </li>
             <li>
               Masukkan email lengkap:{' '}
-              <code className="font-mono font-semibold">{activeProfile.exampleUser}</code> beserta
-              password.
+              <code className="font-mono font-semibold">
+                {activeProfile.exampleUser}
+              </code>{' '}
+              beserta password.
             </li>
             <li>
               Isi Server Masuk &amp; Keluar dengan{' '}
-              <code className="font-mono font-semibold">{activeProfile.host}</code>.
+              <code className="font-mono font-semibold">
+                {activeProfile.host}
+              </code>
+              .
             </li>
             <li>
-              Pilih keamanan <strong>SSL/TLS</strong> dengan port IMAP <strong>993</strong> &amp; SMTP{' '}
-              <strong>465</strong>.
+              Pilih keamanan <strong>SSL/TLS</strong> dengan port IMAP{' '}
+              <strong>993</strong> &amp; SMTP <strong>465</strong>.
             </li>
           </ol>
         </div>
@@ -323,22 +365,38 @@ export function ConnectionSettings({
           <ol className="text-xs text-slate-600 space-y-2 list-decimal list-inside leading-relaxed">
             <li>
               Masukkan nama, alamat{' '}
-              <code className="font-mono font-semibold">{activeProfile.exampleUser}</code>, dan
-              password → pilih <strong>Configure manually</strong> jika auto-detect gagal.
+              <code className="font-mono font-semibold">
+                {activeProfile.exampleUser}
+              </code>
+              , dan password → pilih <strong>Configure manually</strong> jika
+              auto-detect gagal.
             </li>
             <li>
-              Incoming (IMAP): <code className="font-mono font-semibold">{activeProfile.host}</code>,
-              Port <strong>993</strong>, Security <strong>SSL/TLS</strong>, Auth{' '}
-              <strong>Normal password</strong>.
+              Incoming (IMAP):{' '}
+              <code className="font-mono font-semibold">
+                {activeProfile.host}
+              </code>
+              , Port <strong>993</strong>, Security <strong>SSL/TLS</strong>,
+              Auth <strong>Normal password</strong>.
             </li>
             <li>
-              Outgoing (SMTP): <code className="font-mono font-semibold">{activeProfile.host}</code>{' '}
-              <em>(pastikan diawali <strong>mail.</strong>)</em>, Port <strong>465</strong>{' '}
-              (SSL/TLS) atau <strong>587</strong> (STARTTLS).
+              Outgoing (SMTP):{' '}
+              <code className="font-mono font-semibold">
+                {activeProfile.host}
+              </code>{' '}
+              <em>
+                (pastikan diawali <strong>mail.</strong>)
+              </em>
+              , Port <strong>465</strong> (SSL/TLS) atau <strong>587</strong>{' '}
+              (STARTTLS).
             </li>
             <li>
-              Username Incoming &amp; Outgoing wajib memakai alamat email lengkap:{' '}
-              <code className="font-mono font-semibold">{activeProfile.exampleUser}</code>.
+              Username Incoming &amp; Outgoing wajib memakai alamat email
+              lengkap:{' '}
+              <code className="font-mono font-semibold">
+                {activeProfile.exampleUser}
+              </code>
+              .
             </li>
           </ol>
         </div>

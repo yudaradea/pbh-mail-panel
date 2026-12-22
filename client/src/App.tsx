@@ -1,5 +1,12 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Menu, Plus, Sparkles, AlertCircle, RefreshCw, AlertTriangle } from 'lucide-react';
+import {
+  Menu,
+  Plus,
+  Sparkles,
+  AlertCircle,
+  RefreshCw,
+  AlertTriangle,
+} from 'lucide-react';
 import { api } from './api';
 import type {
   AuthInfo,
@@ -23,8 +30,18 @@ import { ConnectionSettings } from './components/ConnectionSettings';
 import { ToastContainer } from './components/ToastContainer';
 
 const DEFAULT_DOMAINS: DomainConfig[] = [
-  { domain: 'purnabajaharsco.co.id', label: 'Pegawai', role: 'pegawai', configured: true },
-  { domain: 'mitra.purnabajaharsco.co.id', label: 'Mitra', role: 'mitra', configured: true },
+  {
+    domain: 'purnabajaharsco.co.id',
+    label: 'Pegawai',
+    role: 'pegawai',
+    configured: true,
+  },
+  {
+    domain: 'mitra.purnabajaharsco.co.id',
+    label: 'Mitra',
+    role: 'mitra',
+    configured: true,
+  },
 ];
 
 export default function App() {
@@ -38,9 +55,15 @@ export default function App() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const [createOpen, setCreateOpen] = useState(false);
-  const [createDefaultDomain, setCreateDefaultDomain] = useState<string | undefined>(undefined);
-  const [editingAccount, setEditingAccount] = useState<MailAccount | null>(null);
-  const [deletingAccount, setDeletingAccount] = useState<MailAccount | null>(null);
+  const [createDefaultDomain, setCreateDefaultDomain] = useState<
+    string | undefined
+  >(undefined);
+  const [editingAccount, setEditingAccount] = useState<MailAccount | null>(
+    null,
+  );
+  const [deletingAccount, setDeletingAccount] = useState<MailAccount | null>(
+    null,
+  );
   const [deletingBusy, setDeletingBusy] = useState(false);
   const [busyAccountKey, setBusyAccountKey] = useState<string | null>(null);
   const [toasts, setToasts] = useState<ToastMessage[]>([]);
@@ -48,12 +71,15 @@ export default function App() {
   const pushToast = useCallback(
     (type: ToastMessage['type'], title: string, description?: string) => {
       const id = `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
-      setToasts((prev) => [...prev.slice(-3), { id, type, title, description }]);
+      setToasts((prev) => [
+        ...prev.slice(-3),
+        { id, type, title, description },
+      ]);
       window.setTimeout(() => {
         setToasts((prev) => prev.filter((item) => item.id !== id));
       }, 3600);
     },
-    []
+    [],
   );
 
   const dismissToast = useCallback((id: string) => {
@@ -69,7 +95,7 @@ export default function App() {
         pushToast('error', `Gagal menyalin ${label.toLowerCase()}`);
       }
     },
-    [pushToast]
+    [pushToast],
   );
 
   const loadOverview = useCallback(async () => {
@@ -79,10 +105,13 @@ export default function App() {
       const data = await api.getOverview();
       setOverview(data);
     } catch (err) {
-      const msg = err instanceof Error ? err.message : 'Gagal memuat data akun email.';
+      const msg =
+        err instanceof Error ? err.message : 'Gagal memuat data akun email.';
       setOverviewError(msg);
       if (msg.toLowerCase().includes('sesi berakhir')) {
-        setAuthInfo((prev) => (prev ? { ...prev, authenticated: false } : prev));
+        setAuthInfo((prev) =>
+          prev ? { ...prev, authenticated: false } : prev,
+        );
       }
     } finally {
       setLoadingOverview(false);
@@ -125,7 +154,11 @@ export default function App() {
     const info = await api.login(username, password);
     setAuthInfo(info);
     await loadOverview();
-    pushToast('success', 'Berhasil masuk', `Selamat datang di Mail Console ${info.domain}`);
+    pushToast(
+      'success',
+      'Berhasil masuk',
+      `Selamat datang di Mail Console ${info.domain}`,
+    );
   }
 
   async function handleLogout() {
@@ -149,18 +182,22 @@ export default function App() {
     pushToast(
       'success',
       'Akun email berhasil dibuat',
-      `${payload.account}@${payload.domain} siap digunakan.`
+      `${payload.account}@${payload.domain} siap digunakan.`,
     );
   }
 
   async function handleUpdateAccount(
     domain: string,
     accountName: string,
-    payload: UpdateAccountPayload
+    payload: UpdateAccountPayload,
   ) {
     const updated = await api.updateAccount(domain, accountName, payload);
     setOverview(updated);
-    pushToast('success', 'Perubahan disimpan', `Pengaturan ${accountName}@${domain} telah diperbarui.`);
+    pushToast(
+      'success',
+      'Perubahan disimpan',
+      `Pengaturan ${accountName}@${domain} telah diperbarui.`,
+    );
   }
 
   async function handleToggleSuspend(acc: MailAccount) {
@@ -174,10 +211,14 @@ export default function App() {
       pushToast(
         'success',
         acc.suspended ? 'Akun diaktifkan kembali' : 'Akun ditangguhkan',
-        acc.email
+        acc.email,
       );
     } catch (err) {
-      pushToast('error', 'Gagal mengubah status', err instanceof Error ? err.message : undefined);
+      pushToast(
+        'error',
+        'Gagal mengubah status',
+        err instanceof Error ? err.message : undefined,
+      );
     } finally {
       setBusyAccountKey(null);
     }
@@ -189,9 +230,17 @@ export default function App() {
       const updated = await api.deleteAccount(acc.domain, acc.account);
       setOverview(updated);
       setDeletingAccount(null);
-      pushToast('success', 'Akun email dihapus', `${acc.email} telah dihapus dari server.`);
+      pushToast(
+        'success',
+        'Akun email dihapus',
+        `${acc.email} telah dihapus dari server.`,
+      );
     } catch (err) {
-      pushToast('error', 'Gagal menghapus akun', err instanceof Error ? err.message : undefined);
+      pushToast(
+        'error',
+        'Gagal menghapus akun',
+        err instanceof Error ? err.message : undefined,
+      );
     } finally {
       setDeletingBusy(false);
     }
@@ -202,12 +251,16 @@ export default function App() {
     try {
       const updated = await api.refreshStorage();
       setOverview(updated);
-      pushToast('success', 'Data storage diperbarui', 'Angka pemakaian disk sudah disinkronkan.');
+      pushToast(
+        'success',
+        'Data storage diperbarui',
+        'Angka pemakaian disk sudah disinkronkan.',
+      );
     } catch (err) {
       pushToast(
         'error',
         'Gagal menyegarkan storage',
-        err instanceof Error ? err.message : undefined
+        err instanceof Error ? err.message : undefined,
       );
     } finally {
       setRefreshingStorage(false);
@@ -215,21 +268,29 @@ export default function App() {
   }
 
   async function handleOpenWebmail(acc: MailAccount) {
-    const baseUrl = (overview?.webmailUrl || authInfo?.webmailUrl || 'https://webmail.purnabajaharsco.co.id').replace(/\/+$/, '');
+    const baseUrl = (
+      overview?.webmailUrl ||
+      authInfo?.webmailUrl ||
+      'https://webmail.purnabajaharsco.co.id'
+    ).replace(/\/+$/, '');
     const targetUrl = `${baseUrl}/?pbh_role=${encodeURIComponent(acc.role)}&pbh_user=${encodeURIComponent(acc.account)}`;
     await copyText(acc.account);
     window.open(targetUrl, '_blank', 'noopener,noreferrer');
     pushToast(
       'info',
       `Membuka Webmail (${acc.domainLabel})`,
-      `Username "${acc.account}" disalin & tab ${acc.domainLabel} dipilih otomatis.`
+      `Username "${acc.account}" disalin & tab ${acc.domainLabel} dipilih otomatis.`,
     );
   }
 
   if (authChecking) {
     return (
       <div className="min-h-screen bg-[#F6F7F9] flex flex-col items-center justify-center gap-4">
-        <img src="/logo-pbh.png" alt="Purna Baja Harsco" className="h-10 w-auto object-contain opacity-90" />
+        <img
+          src="/logo-pbh.png"
+          alt="Purna Baja Harsco"
+          className="h-10 w-auto object-contain opacity-90"
+        />
         <div className="w-6 h-6 border-2 border-slate-200 border-t-[#E83E1C] rounded-full animate-spin" />
       </div>
     );
@@ -257,8 +318,11 @@ export default function App() {
     );
   }
 
-  const configuredDomains = overview?.domains || authInfo.domains || DEFAULT_DOMAINS;
-  const unconfiguredDomains = configuredDomains.filter((d) => d.configured === false);
+  const configuredDomains =
+    overview?.domains || authInfo.domains || DEFAULT_DOMAINS;
+  const unconfiguredDomains = configuredDomains.filter(
+    (d) => d.configured === false,
+  );
 
   return (
     <div className="min-h-screen bg-[#F6F7F9] flex">
@@ -292,7 +356,9 @@ export default function App() {
               </button>
               <div className="min-w-0">
                 <h1 className="text-base sm:text-lg font-bold text-[#1E1C1C] tracking-tight truncate">
-                  {activeTab === 'accounts' ? 'Akun Email' : 'Pengaturan IMAP / SMTP'}
+                  {activeTab === 'accounts'
+                    ? 'Akun Email'
+                    : 'Pengaturan IMAP / SMTP'}
                 </h1>
                 <p className="text-[11px] sm:text-xs text-slate-500 truncate hidden sm:block">
                   {activeTab === 'accounts'
@@ -324,9 +390,10 @@ export default function App() {
               <div className="flex items-center gap-2">
                 <Sparkles className="w-4 h-4 text-[#5A8D1E] shrink-0" />
                 <span>
-                  <strong>Mode Pratinjau (Demo):</strong> Data yang tampil saat ini adalah simulasi.
-                  Hubungkan Access Key HestiaCP di <code className="font-mono">server/.env</code>{' '}
-                  untuk mengelola email asli di VPS Biznet GIO.
+                  <strong>Mode Pratinjau (Demo):</strong> Data yang tampil saat
+                  ini adalah simulasi. Hubungkan Access Key HestiaCP di{' '}
+                  <code className="font-mono">server/.env</code> untuk mengelola
+                  email asli.
                 </span>
               </div>
             </div>
@@ -338,9 +405,12 @@ export default function App() {
               <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
               <span>
                 Domain{' '}
-                <strong>{unconfiguredDomains.map((d) => d.domain).join(', ')}</strong> belum
-                didaftarkan di menu <strong>MAIL</strong> HestiaCP. Tambahkan Mail Domain tersebut
-                di HestiaCP (beserta DNS MX/SPF/DKIM-nya) agar pembuatan akun{' '}
+                <strong>
+                  {unconfiguredDomains.map((d) => d.domain).join(', ')}
+                </strong>{' '}
+                belum didaftarkan di menu <strong>MAIL</strong> HestiaCP.
+                Tambahkan Mail Domain tersebut di HestiaCP (beserta DNS
+                MX/SPF/DKIM-nya) agar pembuatan akun{' '}
                 {unconfiguredDomains.map((d) => d.label).join(' / ')} aktif.
               </span>
             </div>
@@ -407,8 +477,10 @@ export default function App() {
         </main>
 
         <footer className="max-w-[1280px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-5 text-center sm:text-left flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-400">
-          <span>© {new Date().getFullYear()} PT Purna Baja Harsco. All rights reserved.</span>
-          <span>Powered by HestiaCP &amp; Roundcube Webmail</span>
+          <span className="text-center">
+            © {new Date().getFullYear()} PT Purna Baja Harsco. All rights
+            reserved.
+          </span>
         </footer>
       </div>
 

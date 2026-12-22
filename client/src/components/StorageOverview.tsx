@@ -1,4 +1,11 @@
-import { HardDrive, RefreshCw, Users, Globe, Copy, ExternalLink } from 'lucide-react';
+import {
+  HardDrive,
+  RefreshCw,
+  Users,
+  Globe,
+  Copy,
+  ExternalLink,
+} from 'lucide-react';
 import type { OverviewData } from '../types';
 import {
   formatSize,
@@ -47,10 +54,11 @@ export function StorageOverview({
             </div>
             <div>
               <h2 className="text-sm font-semibold text-[#1E1C1C]">
-                Kapasitas Penyimpanan VPS
+                Kapasitas Penyimpanan
               </h2>
               <p className="text-xs text-slate-500 mt-0.5">
-                Pemakaian email &amp; sistem · Update {formatRelativeTime(data.lastRefreshedAt)} WIB
+                Pemakaian email &amp; sistem · Update{' '}
+                {formatRelativeTime(data.lastRefreshedAt)} WIB
               </p>
             </div>
           </div>
@@ -61,7 +69,9 @@ export function StorageOverview({
             disabled={refreshing}
             className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium text-slate-600 bg-[#F6F7F9] hover:bg-[#ECEEF2] border border-[#E7E9EE] transition-colors disabled:opacity-60 shrink-0"
           >
-            <RefreshCw className={`w-3.5 h-3.5 ${refreshing ? 'animate-spin text-[#E83E1C]' : ''}`} />
+            <RefreshCw
+              className={`w-3.5 h-3.5 ${refreshing ? 'animate-spin text-[#E83E1C]' : ''}`}
+            />
             {refreshing ? 'Menyegarkan...' : 'Segarkan'}
           </button>
         </div>
@@ -77,7 +87,9 @@ export function StorageOverview({
               </span>
             </div>
             {typeof data.vpsQuotaMb === 'number' && (
-              <span className={`text-xs font-bold tabular-nums ${getStorageTextColor(vpsUsedPct)}`}>
+              <span
+                className={`text-xs font-bold tabular-nums ${getStorageTextColor(vpsUsedPct)}`}
+              >
                 {formatPercentLabel(data.vpsUsedMb, data.vpsQuotaMb)} terpakai
               </span>
             )}
@@ -86,7 +98,9 @@ export function StorageOverview({
           <div className="w-full h-2.5 bg-[#EFF1F5] rounded-full overflow-hidden">
             <div
               className={`h-full rounded-full transition-all duration-500 ${getStorageBarColor(vpsUsedPct)}`}
-              style={{ width: `${Math.max(data.vpsUsedMb > 0 ? 1.5 : 0, vpsUsedPct)}%` }}
+              style={{
+                width: `${Math.max(data.vpsUsedMb > 0 ? 1.5 : 0, vpsUsedPct)}%`,
+              }}
             />
           </div>
 
@@ -94,7 +108,9 @@ export function StorageOverview({
             <div>
               <p className="text-slate-400">Sisa Tersedia</p>
               <p className="font-semibold text-[#1E1C1C] tabular-nums mt-0.5">
-                {vpsRemainingMb !== null ? formatSize(vpsRemainingMb) : 'Unlimited'}
+                {vpsRemainingMb !== null
+                  ? formatSize(vpsRemainingMb)
+                  : 'Unlimited'}
               </p>
             </div>
             <div>
@@ -120,7 +136,9 @@ export function StorageOverview({
             <Users className="w-5 h-5 text-[#5A8D1E]" />
           </div>
           <div>
-            <h2 className="text-sm font-semibold text-[#1E1C1C]">Ringkasan Akun</h2>
+            <h2 className="text-sm font-semibold text-[#1E1C1C]">
+              Ringkasan Akun
+            </h2>
             <p className="text-xs text-slate-500 mt-0.5">
               {activeCount} aktif · {suspendedCount} ditangguhkan
             </p>
@@ -131,7 +149,9 @@ export function StorageOverview({
           <span className="text-3xl font-bold text-[#1E1C1C] tracking-tight">
             {data.accounts.length}
           </span>
-          <span className="text-xs font-medium text-slate-400">total mailbox</span>
+          <span className="text-xs font-medium text-slate-400">
+            total mailbox
+          </span>
         </div>
 
         <div className="flex flex-wrap items-center gap-2 mt-4 pt-3.5 border-t border-[#F1F3F6] text-xs">
@@ -172,8 +192,12 @@ export function StorageOverview({
             <Globe className="w-5 h-5 text-slate-700" />
           </div>
           <div>
-            <h2 className="text-sm font-semibold text-[#1E1C1C]">Akses Cepat</h2>
-            <p className="text-xs text-slate-500 mt-0.5">Webmail &amp; Mail Host</p>
+            <h2 className="text-sm font-semibold text-[#1E1C1C]">
+              Akses Cepat
+            </h2>
+            <p className="text-xs text-slate-500 mt-0.5">
+              Webmail &amp; Mail Host
+            </p>
           </div>
         </div>
 
@@ -181,7 +205,7 @@ export function StorageOverview({
           <div className="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-[#F6F7F9] border border-[#ECEEF2]">
             <div className="min-w-0">
               <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
-                Webmail Roundcube
+                Webmail
               </p>
               <p className="text-xs font-semibold text-[#1E1C1C] truncate mt-0.5">
                 {data.webmailUrl.replace(/^https?:\/\//, '')}
