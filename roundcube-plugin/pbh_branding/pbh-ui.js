@@ -311,6 +311,91 @@
     // Pada tema Gmail, biarkan header logo light/dark & watermark bawaan skins/gmail/watermark.html bekerja alami.
     // Cukup tambahkan footer copyright yang menyatu rapi di bawah quota sidebar (otomatis sembunyi saat nav-collapsed).
     if (cfg.skin === 'gmail') {
+      // Pastikan klik icon bintang (flag/star) selalu bisa menandai/menghapus tanda pesan
+      // tanpa ikut membuka email atau terblokir handler baris di list.js
+      if (!document.documentElement.dataset.pbhStarBound) {
+        document.documentElement.dataset.pbhStarBound = '1';
+
+        var findStar = function (target) {
+          return target && target.closest
+            ? target.closest('table.messagelist:not(.records-table) span.flag')
+            : null;
+        };
+
+        var blockRowSelect = function (e) {
+          if (findStar(e.target)) {
+            e.stopPropagation();
+          }
+        };
+
+        document.addEventListener('mousedown', blockRowSelect, true);
+        document.addEventListener('pointerdown', blockRowSelect, true);
+
+        document.addEventListener(
+          'click',
+          function (e) {
+            var star = findStar(e.target);
+            if (!star) return;
+            var rc = window.rcmail;
+            if (!rc || !rc.message_list) return;
+            var tr = star.closest('tr');
+            if (!tr) return;
+
+            var uid = null;
+            var rowObj = null;
+            if (typeof rc.message_list.get_row_uid === 'function' && tr.id) {
+              uid = rc.message_list.get_row_uid(tr.id);
+              rowObj = uid && rc.message_list.rows ? rc.message_list.rows[uid] : null;
+            }
+            if (!uid && rc.message_list.rows) {
+              var keys = Object.keys(rc.message_list.rows);
+              for (var i = 0; i < keys.length; i += 1) {
+                var r = rc.message_list.rows[keys[i]];
+                if (r && r.obj === tr) {
+                  uid = r.uid || keys[i];
+                  rowObj = r;
+                  break;
+                }
+              }
+            }
+            if (!uid) return;
+
+            e.preventDefault();
+            e.stopPropagation();
+
+            var isFlagged = Boolean(
+              (rowObj && rowObj.flagged) ||
+                star.classList.contains('flagged') ||
+                tr.classList.contains('flagged') ||
+                star.querySelector('.flagged'),
+            );
+            var nextFlag = isFlagged ? 'unflagged' : 'flagged';
+
+            if (typeof rc.mark_message === 'function') {
+              rc.mark_message(nextFlag, uid);
+            } else {
+              rc.message_list.select_row(uid, 0, false);
+              rc.command('mark', nextFlag);
+            }
+
+            // Sinkronisasi kelas visual pada span.flag & <tr>
+            var nowFlagged = !isFlagged;
+            star.classList.toggle('flagged', nowFlagged);
+            star.classList.toggle('unflagged', !nowFlagged);
+            tr.classList.toggle('flagged', nowFlagged);
+            var innerSpan = star.querySelector('span');
+            if (innerSpan) {
+              innerSpan.classList.toggle('flagged', nowFlagged);
+              innerSpan.classList.toggle('unflagged', !nowFlagged);
+            }
+            if (rowObj) {
+              rowObj.flagged = nowFlagged;
+            }
+          },
+          true,
+        );
+      }
+
       var gmSidebarFooter = document.querySelector('#layout-sidebar > .footer');
       if (gmSidebarFooter && !gmSidebarFooter.querySelector('.pbh-gm-copyright')) {
         var gmCopy = document.createElement('div');

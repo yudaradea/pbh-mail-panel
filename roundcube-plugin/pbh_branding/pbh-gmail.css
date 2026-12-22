@@ -527,3 +527,41 @@ body:not(.task-login) #layout-header .gm-brand-name {
   overflow: hidden;
   text-overflow: ellipsis;
 }
+
+/* Fix icon bintang (flagged/star) tertutup padding .subject di container <= 620px
+   sehingga tidak bisa diklik, sekaligus tambah hover bulat ala Gmail */
+table.messagelist:not(.records-table) td.subject > span.flag,
+table.messagelist:not(.records-table) td.flags > span.flag {
+  position: relative;
+  z-index: 4;
+  pointer-events: auto;
+  cursor: pointer;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  margin-inline: -4px 8px;
+  transition: background-color 0.14s ease, color 0.14s ease;
+}
+
+table.messagelist:not(.records-table) span.flag:hover {
+  background: var(--color-state-hover, rgba(31, 31, 31, 0.08));
+  color: var(--color-on-surface, #1f1f1f);
+}
+
+table.messagelist:not(.records-table) span.flag.flagged,
+table.messagelist:not(.records-table) tr.flagged span.flag {
+  color: #f4b400;
+}
+
+@container message-pane (width <= 620px) {
+  table.messagelist:not(.records-table) td.subject > span.flag {
+    margin: 0 -4px 0 0;
+    justify-self: end;
+    align-self: center;
+  }
+
+  table.messagelist:not(.records-table) td.subject > span.attachment {
+    z-index: 3;
+    margin-inline-end: 30px;
+  }
+}
