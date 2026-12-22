@@ -26,7 +26,7 @@
                 max-width: 280px;
                 min-width: 140px;
                 height: auto;
-                margin-bottom: 20px;
+                margin: 0;
                 opacity: 0.34;
                 user-select: none;
                 pointer-events: none;
@@ -49,7 +49,9 @@
                 font-size: 36px;
             }
             .wm-icon.hidden,
-            .wm-logo.hidden {
+            .wm-logo.hidden,
+            h1.hidden,
+            p.hidden {
                 display: none;
             }
             h1 {
@@ -77,8 +79,8 @@
         <main class="wm">
             <img src="images/pbh-logo.png?v=1.1.0" alt="PT Purna Baja Harsco" class="wm-logo" />
             <div class="wm-icon hidden" aria-hidden="true"><i class="ico ico-mail"></i></div>
-            <h1>Pilih email</h1>
-            <p>Pilih pesan dari daftar untuk membacanya di sini.</p>
+            <h1 class="hidden"></h1>
+            <p class="hidden"></p>
         </main>
         <script>
             try {
@@ -148,18 +150,24 @@
                 }
                 const logoEl = document.querySelector('.wm-logo');
                 const iconWrap = document.querySelector('.wm-icon');
+                const titleEl = document.querySelector('h1');
+                const descEl = document.querySelector('p');
                 if (task === 'mail') {
                     logoEl.classList.remove('hidden');
                     iconWrap.classList.add('hidden');
+                    titleEl.classList.add('hidden');
+                    descEl.classList.add('hidden');
                 } else {
                     logoEl.classList.add('hidden');
                     iconWrap.classList.remove('hidden');
-                }
-                if (states[task]) {
-                    const [icon, title, description] = states[task];
-                    document.querySelector('.ico').className = 'ico ' + icon;
-                    document.querySelector('h1').textContent = title;
-                    document.querySelector('p').textContent = description;
+                    titleEl.classList.remove('hidden');
+                    descEl.classList.remove('hidden');
+                    if (states[task]) {
+                        const [icon, title, description] = states[task];
+                        document.querySelector('.ico').className = 'ico ' + icon;
+                        titleEl.textContent = title;
+                        descEl.textContent = description;
+                    }
                 }
             } catch (e) {}
         </script>
