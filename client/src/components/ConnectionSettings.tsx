@@ -79,7 +79,7 @@ export function ConnectionSettings({
   );
   const activeProfile =
     profiles.find((p) => p.role === selectedRole) || profiles[0];
-  const isMitra = activeProfile.role === 'mitra';
+  // const isMitra = activeProfile.role === 'mitra';
 
   return (
     <div className="space-y-5 animate-fade-in-up">
