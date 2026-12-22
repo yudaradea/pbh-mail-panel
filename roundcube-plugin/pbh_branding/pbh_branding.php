@@ -3,9 +3,10 @@
 /**
  * PBH Branding & Role Login Plugin for Roundcube
  *
- * - Mempercantik tampilan halaman login & UI webmail (Elastic skin) dengan brand Purna Baja Harsco
- * - Menambahkan logo perusahaan & copyright footer di halaman login dan di dalam Roundcube
+ * - Mendukung tema Gmail (roundcube-ultimate-gmail-theme) maupun Elastic sebagai fallback
+ * - Mempertahankan logo & nama PT Purna Baja Harsco (light & dark mode), favicon, dan copyright footer
  * - Memungkinkan login cukup dengan username saja (tanpa @domain) dengan tab Pegawai / Mitra
+ * - Tombol ikon mata untuk tampilkan / sembunyikan password di halaman login
  */
 class pbh_branding extends rcube_plugin
 {
@@ -30,23 +31,43 @@ class pbh_branding extends rcube_plugin
         $this->add_hook('authenticate', array($this, 'on_authenticate'));
     }
 
+    private function detect_skin($rcmail)
+    {
+        $skin = '';
+        if (isset($rcmail->output) && method_exists($rcmail->output, 'get_skin_name')) {
+            $skin = (string) $rcmail->output->get_skin_name();
+        }
+        if ($skin === '') {
+            $skin = (string) $rcmail->config->get('skin', 'elastic');
+        }
+        $skin = strtolower(trim($skin));
+        return $skin !== '' ? $skin : 'elastic';
+    }
+
     public function on_render_page($args)
     {
         $rcmail = rcmail::get_instance();
-        $asset_ver = '1.0.0';
+        $active_skin = $this->detect_skin($rcmail);
+        $is_gmail = ($active_skin === 'gmail');
 
-        // Sisipkan stylesheet & script plugin tanpa query string (?v=)
-        // karena Roundcube memeriksa file_exists() dan otomatis menambah ?s=<mtime>
-        $this->include_stylesheet('pbh-modern.css');
+        // Muat CSS khusus sesuai skin aktif agar tidak bentrok dengan Tailwind v4 milik skin gmail
+        $css_file = $is_gmail ? 'pbh-gmail.css' : 'pbh-modern.css';
+        $this->include_stylesheet($css_file);
         $this->include_script('pbh-ui.js');
 
+        $img_base = $is_gmail ? 'skins/gmail/images' : 'skins/elastic/images';
+        $ver = '1.1.0';
+
         $rcmail->output->set_env('pbh_config', array(
+            'skin'         => $active_skin,
             'company'      => 'PT Purna Baja Harsco',
             'year'         => date('Y'),
-            'logoFull'     => 'skins/elastic/images/pbh-logo.png?v=1.0.3',
-            'logoMark'     => 'skins/elastic/images/pbh-logo-mark-dark.png?v=1.0.3',
-            'faviconUrl'   => 'skins/elastic/images/favicon.ico?v=1.0.3',
-            'watermarkUrl' => 'skins/elastic/pbh-watermark.html?v=1.0.3',
+            'logoFull'     => $img_base . '/pbh-logo.png?v=' . $ver,
+            'logoMark'     => $img_base . '/pbh-logo-mark-dark.png?v=' . $ver,
+            'faviconUrl'   => $img_base . '/favicon.ico?v=' . $ver,
+            'watermarkUrl' => $is_gmail
+                ? 'skins/gmail/watermark.html?v=' . $ver
+                : 'skins/elastic/pbh-watermark.html?v=' . $ver,
             'task'         => $rcmail->task,
             'template'     => isset($args['template']) ? $args['template'] : '',
             'domains'      => array_values($this->domains),

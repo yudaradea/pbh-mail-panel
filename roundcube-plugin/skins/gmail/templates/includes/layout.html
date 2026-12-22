@@ -1,0 +1,122 @@
+<roundcube:add_label name="back" />
+<roundcube:add_label name="gm_quicksettings" />
+<roundcube:add_label name="gm_allsettings" />
+<roundcube:add_label name="gm_density" />
+<roundcube:add_label name="gm_density_default" />
+<roundcube:add_label name="gm_density_comfortable" />
+<roundcube:add_label name="gm_density_compact" />
+<roundcube:add_label name="gm_theme" />
+<roundcube:add_label name="gm_theme_system" />
+<roundcube:add_label name="gm_conversationview" />
+<roundcube:add_label name="gm_conversationview_hint" />
+<roundcube:add_label name="errortitle" />
+<roundcube:add_label name="options" />
+<roundcube:add_label name="plaintoggle" />
+<roundcube:add_label name="htmltoggle" />
+<roundcube:add_label name="previous" />
+<roundcube:add_label name="next" />
+<roundcube:add_label name="select" />
+<roundcube:add_label name="close" />
+<roundcube:add_label name="cancel" />
+<roundcube:add_label name="save" />
+<roundcube:add_label name="discard" />
+<roundcube:add_label name="savemessage" />
+<roundcube:add_label name="errorsaving" />
+<roundcube:add_label name="ok" />
+<roundcube:add_label name="browse" />
+<roundcube:add_label name="choosefile" />
+<roundcube:add_label name="choosefiles" />
+<roundcube:add_label name="loading" />
+<roundcube:add_label name="print" />
+<roundcube:add_label name="gm_wm_mail" />
+<roundcube:add_label name="gm_wm_mail_text" />
+<roundcube:add_label name="gm_wm_contact" />
+<roundcube:add_label name="gm_wm_contact_text" />
+<roundcube:add_label name="gm_wm_settings" />
+<roundcube:add_label name="gm_wm_settings_text" />
+<roundcube:add_label name="gm_wm_folders" />
+<roundcube:add_label name="gm_wm_folders_text" />
+<roundcube:add_label name="gm_wm_identities" />
+<roundcube:add_label name="gm_wm_identities_text" />
+<roundcube:add_label name="gm_wm_responses" />
+<roundcube:add_label name="gm_wm_responses_text" />
+<roundcube:add_label name="gm_wm_filters" />
+<roundcube:add_label name="gm_wm_filters_text" />
+<roundcube:add_label name="gm_wm_carddav" />
+<roundcube:add_label name="gm_wm_carddav_text" />
+<roundcube:add_label name="darkmode" />
+<roundcube:add_label name="lightmode" />
+<roundcube:add_label name="compose" />
+<roundcube:add_label name="to" />
+<roundcube:add_label name="details" />
+<roundcube:add_label name="allheaders" />
+<roundcube:add_label name="archive" />
+<roundcube:add_label name="delete" />
+<roundcube:add_label name="markread" />
+<roundcube:add_label name="markunread" />
+<roundcube:add_label name="addcontact" />
+<roundcube:add_label name="addedsuccessfully" />
+<roundcube:add_label name="today" />
+<roundcube:add_label name="minimize" />
+<roundcube:add_label name="fullscreen" />
+<roundcube:add_label name="errorloadingheaders" />
+<roundcube:add_label name="gm_anytime" />
+<roundcube:add_label name="hours" />
+<roundcube:add_label name="minutes" />
+<roundcube:add_label name="gm_shortcuts" />
+<roundcube:add_label name="gm_shortcuts_on" />
+<roundcube:add_label name="search" />
+<roundcube:add_label name="nextmessage" />
+<roundcube:add_label name="previousmessage" />
+<roundcube:add_label name="open" />
+<roundcube:add_label name="backtolist" />
+<roundcube:add_label name="reply" />
+<roundcube:add_label name="replyall" />
+<roundcube:add_label name="forward" />
+<roundcube:add_label name="markasflagged" />
+<roundcube:add_label name="markasread" />
+<roundcube:add_label name="markasunread" />
+<roundcube:add_label name="inbox" />
+<roundcube:add_label name="sent" />
+<roundcube:add_label name="drafts" />
+<roundcube:add_label name="contacts" />
+<roundcube:add_label name="clear" />
+<roundcube:object name="doctype" value="html5" />
+<roundcube:if condition="!env:framed || env:extwin" />
+<html dir="<roundcube:exp expression="preg_match('/^(ar|fa|he|ku_IQ|ps|sd|ug|ur|yi)(_|$)/', strval(session:language)) ? 'rtl' : 'ltr'" />">
+<roundcube:else />
+<html class="iframe" dir="<roundcube:exp expression="preg_match('/^(ar|fa|he|ku_IQ|ps|sd|ug|ur|yi)(_|$)/', strval(session:language)) ? 'rtl' : 'ltr'" />">
+<roundcube:endif />
+<head>
+    <roundcube:object name="meta" />
+    <roundcube:object name="links" />
+    <link rel="stylesheet" href="/styles/styles.css">
+    <link rel="manifest" href="/manifest.json">
+    <link rel="apple-touch-icon" href="/images/icon-192.png">
+    <meta name="mobile-web-app-capable" content="yes">
+    <roundcube:link rel="stylesheet" href="/styles/print.css" condition="env:action == 'print'" />
+    <roundcube:if condition="env:action != 'print' && config:dark_mode_support" />
+    <script>
+    /* Pre-paint theme resolution (before CSS applies → no flash). Tri-state cookie
+       colorMode=dark|light|auto; anything else = auto = follow prefers-color-scheme. */
+    (function () {
+        try {
+            var m = (document.cookie.match(/(?:^|;\s*)colorMode=(dark|light|auto)/) || [])[1] || 'auto';
+            var dark = m === 'dark' || (m === 'auto' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+            var h = document.documentElement;
+            if (dark) h.className += ' dark-mode';
+            if (window.frameElement && window.frameElement.classList.contains('gm-cwin-frame')) h.className += ' gm-in-popup';
+            h.setAttribute('data-theme', m);
+            h.setAttribute('data-gm-themes', '1');
+            /* list density from Quick settings: default | comfortable | compact */
+            var d = (document.cookie.match(/(?:^|;\s*)gmDensity=(comfortable|compact)/) || [])[1];
+            if (d) h.className += ' density-' + d;
+        } catch (e) {}
+    })();
+    </script>
+    <roundcube:endif />
+</head>
+<body class="task-<roundcube:exp expression="env:error_task ?: env:task ?: 'error'"> action-<roundcube:exp expression="asciiwords(env:action, true, '-') ?: 'none'"><roundcube:if condition="env:extwin" /> extwin<roundcube:endif /><roundcube:if condition="env:framed" /> framed<roundcube:endif />">
+    <roundcube:if condition="!env:framed || env:extwin" />
+    <div id="<roundcube:exp expression="env:action == 'print' ? 'print-' : ''">layout">
+    <roundcube:endif />

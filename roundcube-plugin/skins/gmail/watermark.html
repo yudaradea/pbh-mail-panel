@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="id">
+    <head>
+        <meta charset="utf-8" />
+        <title></title>
+        <link rel="stylesheet" href="styles/styles.css" />
+        <style>
+            html,
+            body {
+                height: 100%;
+                margin: 0;
+                background: var(--color-surface);
+            }
+            .wm {
+                height: 100%;
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                justify-content: center;
+                padding: 24px;
+                text-align: center;
+                box-sizing: border-box;
+            }
+            .wm-logo {
+                width: 60%;
+                max-width: 280px;
+                min-width: 140px;
+                height: auto;
+                margin-bottom: 20px;
+                opacity: 0.34;
+                user-select: none;
+                pointer-events: none;
+            }
+            html.dark-mode .wm-logo {
+                opacity: 0.24;
+                filter: brightness(0) invert(1);
+            }
+            .wm-icon {
+                display: grid;
+                place-items: center;
+                width: 80px;
+                height: 80px;
+                margin-bottom: 24px;
+                border-radius: 24px;
+                background: var(--color-surface-container-high);
+                color: var(--color-primary);
+            }
+            .wm-icon .ico {
+                font-size: 36px;
+            }
+            .wm-icon.hidden,
+            .wm-logo.hidden {
+                display: none;
+            }
+            h1 {
+                margin: 0 0 8px;
+                font: 500 20px / 28px var(--font-sans);
+                color: var(--color-on-surface);
+            }
+            p {
+                margin: 0;
+                max-width: 300px;
+                font: 400 14px / 22px var(--font-sans);
+                color: var(--color-on-surface-variant);
+            }
+        </style>
+        <script>
+            try {
+                document.documentElement.classList.toggle(
+                    'dark-mode',
+                    parent.document.documentElement.classList.contains('dark-mode')
+                );
+            } catch (e) {}
+        </script>
+    </head>
+    <body>
+        <main class="wm">
+            <img src="images/pbh-logo.png?v=1.1.0" alt="PT Purna Baja Harsco" class="wm-logo" />
+            <div class="wm-icon hidden" aria-hidden="true"><i class="ico ico-mail"></i></div>
+            <h1>Pilih email</h1>
+            <p>Pilih pesan dari daftar untuk membacanya di sini.</p>
+        </main>
+        <script>
+            try {
+                const task = parent.rcmail?.env?.task || 'mail';
+                const action = parent.rcmail?.env?.action;
+                const t = (name, fallback) => {
+                    const v = parent.rcmail?.get_label?.(name);
+                    return v && v !== name ? v : fallback;
+                };
+                const state = (key, icon, title, text) => [
+                    icon,
+                    t('gm_wm_' + key, title),
+                    t('gm_wm_' + key + '_text', text),
+                ];
+                const states = {
+                    mail: ['ico-mail', 'Pilih email', 'Pilih pesan dari daftar untuk membacanya di sini.'],
+                    addressbook: state(
+                        'contact',
+                        'ico-contacts',
+                        'No contact selected',
+                        'Select a contact to see their details.'
+                    ),
+                    settings: state(
+                        'settings',
+                        'ico-settings',
+                        'Your preferences',
+                        'Choose a section to customize your webmail.'
+                    ),
+                };
+                const settingsStates = {
+                    folders: state(
+                        'folders',
+                        'ico-folder',
+                        'Your folders',
+                        'Select a folder to manage its settings.'
+                    ),
+                    identities: state(
+                        'identities',
+                        'ico-person',
+                        'Your identities',
+                        'Select an identity to edit its details and signature.'
+                    ),
+                    responses: state(
+                        'responses',
+                        'ico-description',
+                        'Saved responses',
+                        'Create a response or select one to edit.'
+                    ),
+                    'plugin.managesieve': state(
+                        'filters',
+                        'ico-filter-list',
+                        'Mail filters',
+                        'Select a filter to edit its rules and actions.'
+                    ),
+                    'plugin.carddav': state(
+                        'carddav',
+                        'ico-contacts',
+                        'Connected address books',
+                        'Add an account or select an address book to manage it.'
+                    ),
+                };
+                const root = parent.document.documentElement;
+                if (root.lang) document.documentElement.lang = root.lang;
+                if (root.dir) document.documentElement.dir = root.dir;
+                if (task === 'settings' && settingsStates[action]) {
+                    states.settings = settingsStates[action];
+                }
+                const logoEl = document.querySelector('.wm-logo');
+                const iconWrap = document.querySelector('.wm-icon');
+                if (task === 'mail') {
+                    logoEl.classList.remove('hidden');
+                    iconWrap.classList.add('hidden');
+                } else {
+                    logoEl.classList.add('hidden');
+                    iconWrap.classList.remove('hidden');
+                }
+                if (states[task]) {
+                    const [icon, title, description] = states[task];
+                    document.querySelector('.ico').className = 'ico ' + icon;
+                    document.querySelector('h1').textContent = title;
+                    document.querySelector('p').textContent = description;
+                }
+            } catch (e) {}
+        </script>
+    </body>
+</html>

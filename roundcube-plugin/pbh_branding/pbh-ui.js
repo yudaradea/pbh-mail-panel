@@ -21,14 +21,15 @@
             },
           ];
     return {
+      skin: env.skin || 'gmail',
       company: env.company || 'PT Purna Baja Harsco',
       year: env.year || String(new Date().getFullYear()),
-      logoFull: env.logoFull || 'skins/elastic/images/pbh-logo.png?v=1.0.3',
+      logoFull: env.logoFull || 'skins/gmail/images/pbh-logo.png?v=1.1.0',
       logoMark:
-        env.logoMark || 'skins/elastic/images/pbh-logo-mark-dark.png?v=1.0.3',
-      faviconUrl: env.faviconUrl || 'skins/elastic/images/favicon.ico?v=1.0.3',
+        env.logoMark || 'skins/gmail/images/pbh-logo-mark-dark.png?v=1.1.0',
+      faviconUrl: env.faviconUrl || 'skins/gmail/images/favicon.ico?v=1.1.0',
       watermarkUrl:
-        env.watermarkUrl || 'skins/elastic/pbh-watermark.html?v=1.0.3',
+        env.watermarkUrl || 'skins/gmail/watermark.html?v=1.1.0',
       domains: domains,
     };
   }
@@ -307,6 +308,31 @@
   }
 
   function enhanceAppUI(cfg) {
+    // Pada tema Gmail, biarkan header logo light/dark & watermark bawaan skins/gmail/watermark.html bekerja alami.
+    // Cukup tambahkan footer copyright yang menyatu rapi di bawah quota sidebar (otomatis sembunyi saat nav-collapsed).
+    if (cfg.skin === 'gmail') {
+      var gmSidebarFooter = document.querySelector('#layout-sidebar > .footer');
+      if (gmSidebarFooter && !gmSidebarFooter.querySelector('.pbh-gm-copyright')) {
+        var gmCopy = document.createElement('div');
+        gmCopy.className = 'pbh-gm-copyright';
+        gmCopy.textContent = '© ' + cfg.year + ' ' + cfg.company;
+        gmSidebarFooter.appendChild(gmCopy);
+      } else if (!gmSidebarFooter) {
+        var gmSidebar = document.getElementById('layout-sidebar');
+        if (gmSidebar && !gmSidebar.querySelector('.pbh-gm-copyright')) {
+          var footerWrap = document.createElement('div');
+          footerWrap.className = 'footer small';
+          var gmCopyAlt = document.createElement('div');
+          gmCopyAlt.className = 'pbh-gm-copyright';
+          gmCopyAlt.textContent = '© ' + cfg.year + ' ' + cfg.company;
+          footerWrap.appendChild(gmCopyAlt);
+          gmSidebar.appendChild(footerWrap);
+        }
+      }
+      return;
+    }
+
+    // Fallback untuk skin Elastic:
     // Arahkan blankpage env & iframe watermark kanan ke halaman watermark PBH (bebas cache & symlink)
     if (window.rcmail && window.rcmail.env) {
       window.rcmail.env.blankpage = cfg.watermarkUrl;

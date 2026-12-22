@@ -3,6 +3,7 @@ set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 PLUGIN_SRC="$SCRIPT_DIR/pbh_branding"
+GMAIL_SKIN_SRC="$SCRIPT_DIR/skins/gmail"
 RC_ROOT="/var/lib/roundcube"
 
 if [ ! -d "$RC_ROOT" ]; then
@@ -10,7 +11,7 @@ if [ ! -d "$RC_ROOT" ]; then
   exit 0
 fi
 
-# Deteksi document root publik (HestiaCP v1.10+ menggunakan /var/lib/roundcube/public_html)
+# Deteksi document root publik (HestiaCP v1.10+ / Roundcube 1.7 menggunakan /var/lib/roundcube/public_html)
 if [ -d "$RC_ROOT/public_html" ]; then
   RC_PUBLIC="$RC_ROOT/public_html"
 else
@@ -31,7 +32,7 @@ if [ -z "$RC_CONFIG" ]; then
   exit 1
 fi
 
-echo "==> [Roundcube 1/4] Menyalin plugin & logo PBH (public root: $RC_PUBLIC)..."
+echo "==> [Roundcube 1/5] Menyalin plugin pbh_branding (public root: $RC_PUBLIC)..."
 mkdir -p "$RC_ROOT/plugins/pbh_branding"
 rm -rf "$RC_ROOT/plugins/pbh_branding/"*
 cp -r "$PLUGIN_SRC/"* "$RC_ROOT/plugins/pbh_branding/"
@@ -48,8 +49,38 @@ if [ "$RC_PUBLIC" != "$RC_ROOT" ]; then
   fi
 fi
 
-# Salin juga logo, favicon & watermark ke folder skins/elastic agar tampil di rel kiri, tab browser & preview pane kanan
-# Gunakan rm -f sebelum cp -f agar jika file lama berupa symlink ke /usr/share/roundcube ikut terganti aman
+# Pasang skin Ultimate Gmail Theme (sudah di-build + branding PBH) ke RC_ROOT/skins/gmail & RC_PUBLIC/skins/gmail
+if [ -d "$GMAIL_SKIN_SRC" ]; then
+  echo "==> [Roundcube 2/5] Memasang skin gmail (PBH Edition) ke $RC_ROOT/skins/gmail..."
+  rm -rf "$RC_ROOT/skins/gmail"
+  mkdir -p "$RC_ROOT/skins/gmail"
+  cp -a "$GMAIL_SKIN_SRC/." "$RC_ROOT/skins/gmail/"
+  chmod -R a+rX "$RC_ROOT/skins/gmail"
+
+  if [ "$RC_PUBLIC" != "$RC_ROOT" ]; then
+    PUBLIC_SKINS_REAL="$(realpath "$RC_PUBLIC/skins" 2>/dev/null || true)"
+    ROOT_SKINS_REAL="$(realpath "$RC_ROOT/skins" 2>/dev/null || true)"
+    if [ -z "$PUBLIC_SKINS_REAL" ] || [ "$PUBLIC_SKINS_REAL" != "$ROOT_SKINS_REAL" ]; then
+      echo "    Menyalin juga ke $RC_PUBLIC/skins/gmail..."
+      mkdir -p "$RC_PUBLIC/skins"
+      rm -rf "$RC_PUBLIC/skins/gmail"
+      mkdir -p "$RC_PUBLIC/skins/gmail"
+      cp -a "$GMAIL_SKIN_SRC/." "$RC_PUBLIC/skins/gmail/"
+      chmod -R a+rX "$RC_PUBLIC/skins/gmail"
+    fi
+  fi
+
+  if id hestiamail >/dev/null 2>&1; then
+    chown -R hestiamail:www-data "$RC_ROOT/skins/gmail"
+    if [ -d "$RC_PUBLIC/skins/gmail" ] && [ ! -L "$RC_PUBLIC/skins/gmail" ]; then
+      chown -R hestiamail:www-data "$RC_PUBLIC/skins/gmail"
+    fi
+  fi
+else
+  echo "    (Lewati: $GMAIL_SKIN_SRC tidak ditemukan.)"
+fi
+
+# Pertahankan juga aset branding & watermark untuk fallback skin Elastic + root favicon.ico
 mkdir -p "$RC_PUBLIC/images" "$RC_PUBLIC/skins/elastic/images"
 rm -f "$RC_PUBLIC/favicon.ico" \
       "$RC_PUBLIC/images/pbh-logo.png" "$RC_PUBLIC/images/pbh-logo-mark.png" "$RC_PUBLIC/images/pbh-logo-mark-dark.png" \
@@ -111,7 +142,7 @@ if id hestiamail >/dev/null 2>&1; then
   fi
 fi
 
-echo "==> [Roundcube 2/4] Mengaktifkan plugin & branding di $RC_CONFIG..."
+echo "==> [Roundcube 3/5] Mengaktifkan skin gmail, plugin & branding PBH di $RC_CONFIG..."
 php "$SCRIPT_DIR/update-roundcube-config.php" "$RC_CONFIG"
 
 # Jaga permission & ownership config.inc.php sesuai standar HestiaCP
@@ -120,11 +151,11 @@ if id hestiamail >/dev/null 2>&1; then
 fi
 chmod 640 "$RC_CONFIG"
 
-echo "==> [Roundcube 3/4] Memverifikasi sintaks PHP..."
+echo "==> [Roundcube 4/5] Memverifikasi sintaks PHP..."
 php -l "$RC_CONFIG"
 php -l "$RC_ROOT/plugins/pbh_branding/pbh_branding.php"
 
-echo "==> [Roundcube 4/4] Memuat ulang PHP-FPM agar perubahan langsung aktif..."
+echo "==> [Roundcube 5/5] Memuat ulang PHP-FPM agar perubahan langsung aktif..."
 systemctl reload php*-fpm 2>/dev/null || true
 
-echo "==> Selesai! Tema modern PBH & login Pegawai/Mitra sudah aktif di Roundcube."
+echo "==> Selesai! Tema Ultimate Gmail (PBH Edition) & login Pegawai/Mitra sudah aktif di Roundcube."

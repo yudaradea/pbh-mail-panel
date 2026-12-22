@@ -1,0 +1,41 @@
+{
+  "name": "Purna Baja Harsco Webmail",
+  "short_name": "PBH Mail",
+  "description": "Webmail resmi PT Purna Baja Harsco",
+  "start_url": "/?_task=mail",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f8fafd",
+  "theme_color": "#f8fafd",
+  "icons": [
+    {
+      "src": "/static.php/skins/gmail/images/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/static.php/skins/gmail/images/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Tulis Email",
+      "url": "/?_task=mail&_action=compose",
+      "icons": [
+        {
+          "src": "/static.php/skins/gmail/images/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "Kontak",
+      "url": "/?_task=addressbook"
+    }
+  ]
+}
