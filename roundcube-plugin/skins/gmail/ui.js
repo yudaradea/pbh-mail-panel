@@ -718,8 +718,25 @@
           window.rcmail.hide_message(node);
           return;
         }
-        if (inPopup && e.type !== "loading") {
+        let cwin = null;
+        try {
+          cwin = window.frameElement?.closest?.(".gm-cwin") || null;
+        } catch {
+          cwin = null;
+        }
+        const inComposePopup = inPopup || html12.classList.contains("gm-in-popup") || Boolean(cwin);
+        if (inComposePopup && e.type !== "loading") {
           try {
+            const norm = (s) => (s || "").replace(/\.$/, "").trim().toLowerCase();
+            const sentLabel = norm(window.rcmail?.get_label?.("messagesent"));
+            const isSentMsg = e.type === "confirmation" && sentLabel && norm(text) === sentLabel;
+            if (isSentMsg && cwin) {
+              if (cwin.dataset.sentNotified === "1") {
+                window.rcmail.hide_message(node);
+                return;
+              }
+              cwin.dataset.sentNotified = "1";
+            }
             window.parent.UI.toast.show(text, { type: e.type });
             window.rcmail.hide_message(node);
             return;
@@ -1408,7 +1425,10 @@
       html4.classList.remove("gm-cwin-fullscreen");
       setTimeout(() => win.el.remove(), 180);
       relayout();
-      if (sent && !rc?.env?.gm_discarded) toast.show(label3("messagesent"), { type: "confirmation" });
+      if (sent && !rc?.env?.gm_discarded && win.el.dataset.sentNotified !== "1") {
+        win.el.dataset.sentNotified = "1";
+        toast.show(label3("messagesent"), { type: "confirmation" });
+      }
     },
     closeAll() {
       for (const w of [...windows]) this.close(w);

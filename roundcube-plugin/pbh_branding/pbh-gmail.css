@@ -565,3 +565,10 @@ table.messagelist:not(.records-table) tr.flagged span.flag {
     margin-inline-end: 30px;
   }
 }
+
+/* Sembunyikan shortcut Cc ("Lampiran"), Bcc ("Lampiran tersembunyi"), dan tombol titik tiga (⋮)
+   pada baris Kepada/To saat menulis pesan (tombol klip kertas lampiran file tetap aktif) */
+body.action-compose #compose_to .gm-hlinks,
+#compose_to .gm-hlinks {
+  display: none !important;
+}
