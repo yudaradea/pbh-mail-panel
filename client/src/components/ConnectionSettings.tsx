@@ -8,7 +8,6 @@ import {
   Mail,
   Building2,
   Handshake,
-  Info,
 } from 'lucide-react';
 import type { DomainConfig } from '../types';
 
